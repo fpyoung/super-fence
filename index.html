@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlueFence · Armador de instalaciones</title>
+<link rel="icon" href="./bluefence-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="./bluefence-logo.png" alt="BlueFence Alambrados" width="150" height="56">
+    <span class="div" aria-hidden="true"></span>
+    <div class="tt"><b>Armador de instalaciones</b><span>Mangas, bretes, corrales y embarque</span></div>
+  </div>
+  <button class="btn ghost" id="bPreset"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg><span>Instalación modelo</span></button>
+</header>
+
+<div class="app">
+  <aside class="card cat" aria-label="Catálogo de piezas">
+    <div class="cardHead"><h2>Piezas</h2><span class="muted">Tocá para sumar</span></div>
+    <div class="chips" id="chips" role="tablist" aria-label="Filtrar por categoría"></div>
+    <div class="list" id="cat"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="fig" id="fig">
+      <div class="msg" id="msg">Cargando la maqueta 3D…</div>
+      <div class="bar tl">
+        <button class="ico" id="bUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+        <button class="ico" id="bClear" title="Vaciar todo" aria-label="Vaciar todo"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        <span class="sep"></span>
+        <label class="tog" title="Mostrar animales"><input type="checkbox" id="cCows" checked><span>Animales</span></label>
+      </div>
+      <div class="seg tr" role="group" aria-label="Vista">
+        <button id="v3d" class="on">3D</button><button id="vTop">Planta</button><button id="vLow">A ras del piso</button>
+      </div>
+      <div class="selbar" id="selbar" hidden>
+        <div class="sn"><small>Pieza seleccionada</small><b id="selName"></b></div>
+        <button class="ico" id="bRotL" title="Girar 15°" aria-label="Girar 15 grados"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-5M5 3v4h4"/></svg><em>15°</em></button>
+        <button class="ico" id="bRot" title="Girar 90° (R)" aria-label="Girar 90 grados"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v4h-4"/></svg><em>90°</em></button>
+        <button class="ico" id="bDup" title="Duplicar" aria-label="Duplicar"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+        <button class="ico danger" id="bDel" title="Borrar (Supr)" aria-label="Borrar"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      </div>
+      <p class="help br">Arrastrá el fondo para girar · rueda para zoom</p>
+    </div>
+    <section class="card detail" id="hist" aria-live="polite"></section>
+    <details class="card pend" id="pend"></details>
+  </main>
+
+  <aside class="card sum" aria-label="Presupuesto">
+    <div class="total">
+      <span>Tu presupuesto</span>
+      <strong id="tFob">US$ 0</strong>
+      <small id="tCount">0 piezas · precios FOB en dólares</small>
+    </div>
+    <div class="rows" id="bom"></div>
+    <div class="actions">
+      <button class="btn cta" id="bCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar presupuesto</span></button>
+      <textarea id="txt" readonly aria-label="Texto del presupuesto"></textarea>
+    </div>
+    <p class="foot" id="foot">Precios FOB Tianjin en dólares estadounidenses. Los modelos 3D son ilustrativos.</p>
+  </aside>
+</div>
+<footer class="bot"><span>BlueFence Alambrados</span><span>Escala real: cada cuadro del suelo es 1 m</span></footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
