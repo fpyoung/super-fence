@@ -1,21 +1,21 @@
 /* VOICE: agroventas, claro y confiable; un catálogo que se arma solo frente al productor
-   IDEA: la maqueta 3D de la instalación en el campo, con la marca BlueFence alrededor
-   PICTURE: la escena 3D al centro, grande, con controles flotantes
-   COLOUR and TYPE: azul BlueFence #3492c8, naranja alambrados #f0941d, blancos y grises fríos; Nunito (redonda, como el logo) + Nunito Sans
-   LAYOUT: barra de marca, catálogo | maqueta | presupuesto; en móvil se apila maqueta, catálogo, presupuesto */
+   COLOUR (del logo nuevo): azul BlueFence #39a2da para acentos y botones (texto negro encima, 6.35:1);
+     azul de texto #1d6fa5 (5.43:1 sobre blanco); tinta #141618 como el fondo del logo; dorado #d0a968 solo sobre oscuro,
+     dorado de texto #8a5f1c sobre claro (5.62:1). El naranja viejo se fue: no está en el logo y con texto blanco daba 2.34:1.
+   TYPE: una sola familia, Archivo (Omnibus-Type, Argentina); títulos en su variante ancha (font-stretch 125%) y peso medio, texto en ancho normal */
 :root{color-scheme:light;
---blue:#3492c8;--blue2:#1f6fa3;--blue3:#0f4c75;--sky:#eaf4fb;--sky2:#d6e9f6;
---orange:#f0941d;--orange2:#d97c06;
---bg:#f3f6f9;--card:#fff;--ink:#14324a;--text:#2d4356;--mute:#6a7f91;--line:#e1e9f0;
+--brand:#39a2da;--blue:#1d6fa5;--blue2:#1d6fa5;--blue3:#141618;--sky:#eaf4fb;--sky2:#d3e8f5;
+--orange:#39a2da;--orange2:#2f8fc4;--gold:#d0a968;--gold-ink:#8a5f1c;
+--bg:#f3f5f7;--steel:#c5cdd3;--steel-l:#e6eaed;--card:#fff;--ink:#141618;--text:#2a2f34;--mute:#5b6670;--line:#e2e6ea;
 --r:16px;--sh:0 1px 2px rgba(20,50,74,.06),0 8px 24px rgba(20,50,74,.06)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,b,strong{color:var(--ink)}
-h2,h3{font-family:Nunito,sans-serif;font-weight:800;margin:0;line-height:1.15}
+h2,h3{font-family:Archivo,sans-serif;font-weight:800;margin:0;line-height:1.15}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #3492c866;outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #39a2da88;outline-offset:2px}
 .muted{color:var(--mute);font-size:13px}
 
 /* barra de marca */
@@ -23,11 +23,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .brand{display:flex;align-items:center;gap:16px}
 .brand img{height:52px;width:auto;display:block}
 .brand .div{width:1px;height:38px;background:var(--line)}
-.tt b{display:block;font:800 19px/1.1 Nunito,sans-serif;color:var(--blue3)}
+.tt h1{display:block;margin:0;font:600 19px/1.1 Archivo,sans-serif;color:var(--blue3)}
 .tt span{font-size:13px;color:var(--mute)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;font:800 15px Nunito,sans-serif;white-space:nowrap;transition:background .15s,transform .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;font:500 15px Archivo,sans-serif;white-space:nowrap;transition:background .15s,transform .15s}
 .btn.ghost{background:var(--sky);color:var(--blue2)}.btn.ghost:hover{background:var(--sky2)}
-.btn.cta{width:100%;background:var(--orange);color:#fff;box-shadow:0 4px 14px #f0941d55}.btn.cta:hover{background:var(--orange2)}
+.btn.cta{width:100%;background:var(--orange);color:var(--ink);box-shadow:0 4px 14px #39a2da55}.btn.cta:hover{background:var(--orange2)}
 .btn:active{transform:translateY(1px)}
 
 /* grilla */
@@ -39,17 +39,17 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 /* catálogo */
 .cat{position:sticky;top:96px;max-height:calc(100vh - 112px);display:flex;flex-direction:column;overflow:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
-.chips button{flex:none;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:6px 12px;font:700 13px "Nunito Sans",sans-serif;min-height:34px}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:6px 12px;font:500 13px Archivo,sans-serif;min-height:34px}
 .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .list{overflow:auto;padding:0 10px 12px;display:grid;gap:4px;align-content:start}
-.grp{font:800 12px Nunito,sans-serif;color:var(--blue2);text-transform:uppercase;letter-spacing:.04em;padding:10px 6px 4px}
+.grp{font:500 12px Archivo,sans-serif;color:var(--blue2);text-transform:uppercase;letter-spacing:.04em;padding:10px 6px 4px}
 .item{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid transparent;border-radius:12px;padding:6px;color:inherit;transition:background .15s,border-color .15s}
 .item:hover{background:var(--sky);border-color:var(--sky2)}
 .item img,.item i{width:84px;height:58px;border-radius:10px;background:linear-gradient(160deg,#f4f9fd,#dcebf5);display:block;object-fit:cover}
-.item b{display:block;font:800 14px/1.2 Nunito,sans-serif}
+.item b{display:block;font:500 14px/1.2 Archivo,sans-serif}
 .item small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}
-.item .pr{display:block;font:800 14px Nunito,sans-serif;color:var(--blue2);margin-top:3px;white-space:nowrap}
-.item .plus{width:32px;height:32px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px #f0941d55}
+.item .pr{display:block;font:500 14px Archivo,sans-serif;color:var(--blue2);margin-top:3px;white-space:nowrap}
+.item .plus{width:32px;height:32px;border-radius:50%;background:var(--orange);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px #39a2da55}
 .item .plus svg{width:16px;height:16px;stroke-width:3}
 .item.flash{animation:fl .5s}
 @keyframes fl{50%{background:#fdebd3}}
@@ -58,21 +58,21 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .stage{display:flex;flex-direction:column;gap:16px}
 .fig{position:relative;height:clamp(420px,66vh,720px);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);background:linear-gradient(#a9d3ef 0%,#dcecf6 48%,#eef3e4 60%,#c9d6a8 100%)}
 .fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;display:block}
-.fig .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--blue3);font:800 16px Nunito,sans-serif;text-align:center;padding:20px}
+.fig .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--blue3);font:500 16px Archivo,sans-serif;text-align:center;padding:20px}
 .bar,.seg,.selbar{position:absolute;display:flex;align-items:center;gap:4px;background:#ffffffeb;backdrop-filter:blur(8px);border-radius:14px;padding:5px;box-shadow:0 4px 16px rgba(20,50,74,.14)}
 .tl{left:12px;top:12px}.tr{right:12px;top:12px}
 .ico{display:inline-flex;align-items:center;gap:4px;min-width:40px;height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);justify-content:center}
 .ico:hover{background:var(--sky);color:var(--blue2)}
-.ico em{font:800 13px Nunito,sans-serif;font-style:normal}
+.ico em{font:500 13px Archivo,sans-serif;font-style:normal}
 .ico.danger:hover{background:#fde8e6;color:#c4320a}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
-.tog{display:flex;align-items:center;gap:6px;padding:0 10px;font:700 13px "Nunito Sans",sans-serif;color:var(--text);cursor:pointer}
+.tog{display:flex;align-items:center;gap:6px;padding:0 10px;font:500 13px Archivo,sans-serif;color:var(--text);cursor:pointer}
 .tog input{accent-color:var(--blue);width:16px;height:16px}
-.seg button{border:0;background:transparent;border-radius:10px;height:36px;padding:0 12px;font:800 13px Nunito,sans-serif;color:var(--mute)}
+.seg button{border:0;background:transparent;border-radius:10px;height:36px;padding:0 12px;font:500 13px Archivo,sans-serif;color:var(--mute)}
 .seg button.on{background:var(--blue);color:#fff}
 .selbar{left:50%;bottom:14px;transform:translateX(-50%);padding:6px 6px 6px 16px;gap:2px;max-width:calc(100% - 24px)}
 .selbar[hidden]{display:none}
-.sn{margin-right:10px;line-height:1.15}.sn small{display:block;font-size:11px;color:var(--mute)}.sn b{font:800 15px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:220px}
+.sn{margin-right:10px;line-height:1.15}.sn small{display:block;font-size:11px;color:var(--mute)}.sn b{font:500 15px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:220px}
 .selbar:not([hidden])~.help{display:none}
 .help{position:absolute;right:14px;bottom:10px;margin:0;font-size:12px;color:#2d4356b3;pointer-events:none}
 
@@ -80,13 +80,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .detail{padding:18px;display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px;align-items:center}
 .detail img{width:140px;height:96px;border-radius:12px;background:linear-gradient(160deg,#f4f9fd,#dcebf5);object-fit:cover}
 .detail h3{font-size:22px}
-.detail .code{display:inline-block;font:700 12px "Nunito Sans",sans-serif;color:var(--blue2);background:var(--sky);border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.detail .code{display:inline-block;font:500 12px Archivo,sans-serif;color:var(--blue2);background:var(--sky);border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .detail p{margin:4px 0 0}
-.detail .price{font:900 24px Nunito,sans-serif;color:var(--blue2);margin-top:6px}
-.detail .price small{font:600 13px "Nunito Sans",sans-serif;color:var(--mute)}
+.detail .price{font:500 24px Archivo,sans-serif;color:var(--blue2);margin-top:6px}
+.detail .price small{font:600 13px Archivo,sans-serif;color:var(--mute)}
 .detail.empty{grid-template-columns:1fr;color:var(--mute);text-align:center;padding:22px}
 .detail .ht{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
-.detail .ht h4{margin:0 0 6px;font:800 15px Nunito,sans-serif;color:var(--ink)}
+.detail .ht h4{margin:0 0 6px;font:500 15px Archivo,sans-serif;color:var(--ink)}
 .detail table{width:100%;border-collapse:collapse;font-size:13px}
 .detail th{font-weight:700;color:var(--mute);text-align:left;font-size:12px}
 .detail td,.detail th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -99,16 +99,16 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .sum{position:sticky;top:96px;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 112px)}
 .total{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:18px 18px 16px;position:relative}
 .total::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--orange)}
-.total span{font:700 14px "Nunito Sans",sans-serif;opacity:.9}
-.total strong{display:block;color:#fff;font:900 clamp(32px,3vw,40px)/1.05 Nunito,sans-serif;margin:2px 0;white-space:nowrap}
+.total span{font:500 14px Archivo,sans-serif;opacity:.9}
+.total strong{display:block;color:#fff;font:500 clamp(32px,3vw,40px)/1.05 Archivo,sans-serif;margin:2px 0;white-space:nowrap}
 .total small{font-size:13px;opacity:.85}
 .rows{overflow:auto;padding:6px 16px;flex:1}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .row:last-child{border-bottom:0}
-.row b{display:block;font:700 14px/1.25 "Nunito Sans",sans-serif}
+.row b{display:block;font:500 14px/1.25 Archivo,sans-serif}
 .row small{color:var(--mute);font-size:12px}
-.row .q{min-width:30px;text-align:center;font:800 13px Nunito,sans-serif;background:var(--sky);color:var(--blue2);border-radius:8px;padding:2px 6px}
-.row .s{font:800 14px Nunito,sans-serif;color:var(--ink);white-space:nowrap}
+.row .q{min-width:30px;text-align:center;font:500 13px Archivo,sans-serif;background:var(--sky);color:var(--blue2);border-radius:8px;padding:2px 6px}
+.row .s{font:500 14px Archivo,sans-serif;color:var(--ink);white-space:nowrap}
 .rows .none{color:var(--mute);text-align:center;padding:24px 0;font-size:14px}
 .actions{padding:12px 16px 4px}
 textarea{width:100%;height:130px;font:12px ui-monospace,monospace;margin-top:8px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--text)}
@@ -117,9 +117,9 @@ textarea{width:100%;height:130px;font:12px ui-monospace,monospace;margin-top:8px
 
 /* uso interno (#interno) */
 .pend{padding:14px 18px}
-.pend summary{cursor:pointer;font:800 18px Nunito,sans-serif;color:var(--ink)}
-.pend summary span{font:400 13px "Nunito Sans",sans-serif;color:var(--mute);margin-left:6px}
-.pend h4{margin:14px 0 6px;font:800 14px Nunito,sans-serif;color:var(--blue2)}
+.pend summary{cursor:pointer;font:500 18px Archivo,sans-serif;color:var(--ink)}
+.pend summary span{font:400 13px Archivo,sans-serif;color:var(--mute);margin-left:6px}
+.pend h4{margin:14px 0 6px;font:500 14px Archivo,sans-serif;color:var(--blue2)}
 .pend ul{margin:0;padding-left:18px}.pend li{margin:0 0 8px;font-size:14px}
 .pend code{font-size:12px;color:var(--mute)}.pend small{color:var(--mute)}
 .pend .q{margin-top:3px;font-size:13px;color:#9a5a05}
@@ -129,7 +129,7 @@ textarea{width:100%;height:130px;font:12px ui-monospace,monospace;margin-top:8px
 .app{grid-template-columns:minmax(0,1fr);padding-top:12px}.stage{order:-1}
 .cat{position:static;max-height:none}.list{display:flex;overflow-x:auto;padding-bottom:14px}.grp{display:none}
 .item{min-width:250px}
-.top{padding:10px 14px}.brand img{height:40px}.brand .div,.tt span{display:none}.tt b{font-size:15px}
+.top{padding:10px 14px}.brand img{height:40px}.brand .div,.tt span{display:none}.tt h1{font-size:15px}
 .top .btn{padding:0 12px;font-size:13px}
 .fig{height:440px}.help{display:none}
 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -138,3 +138,143 @@ textarea{width:100%;height:130px;font:12px ui-monospace,monospace;margin-top:8px
 .selbar{top:62px;bottom:auto;left:10px;right:10px;transform:none;padding-left:10px;justify-content:space-between}.sn{display:none}
 .detail{grid-template-columns:96px minmax(0,1fr);gap:12px}.detail img{width:96px;height:66px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* pedido de cotización (vista cliente) */
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.quote{width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:20px;box-shadow:0 24px 60px rgba(20,50,74,.3);color:var(--text)}
+.quote::backdrop{background:rgba(15,76,117,.45);backdrop-filter:blur(3px)}
+.qh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:3px solid var(--orange);position:sticky;top:0;background:#fff;z-index:1}
+.qh img{height:40px;width:auto}
+.qbody{padding:20px 22px 22px}
+.qbody h2{font-size:24px;color:var(--blue3)}
+.qbody>p{margin:4px 0 14px}
+.qsum{background:var(--sky);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.qsum ul{margin:6px 0 0;padding:0;list-style:none;columns:2;column-gap:18px}
+.qsum li{break-inside:avoid;padding:1px 0}.qsum li span{font-weight:800;color:var(--blue2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:4px}.f.full{grid-column:1/-1}
+.f>span:first-child{font:500 13px Archivo,sans-serif;color:var(--ink)}
+.f input,.f select,.f textarea{font:15px Archivo,sans-serif;color:var(--text);border:1px solid #cdd9e3;border-radius:10px;padding:10px 12px;min-height:44px;background:#fff;width:100%;display:block;height:auto;margin:0}
+.f textarea{resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:3px solid #39a2da66;border-color:var(--blue)}
+.wa{display:grid;grid-template-columns:72px 1fr;gap:6px}
+.tried :invalid{border-color:#c4320a;background:#fff7f5}
+.err{color:#c4320a;font-size:13px;margin:-4px 0 10px}
+.qdone{text-align:center;padding:36px 28px 32px}
+.qdone p{max-width:420px;margin:8px auto 20px}
+.spin{width:46px;height:46px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--sky2);border-top-color:var(--orange);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.actions .btn+.btn{margin-top:8px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.qsum ul{columns:1}}
+
+/* asistente paso a paso (vista cliente) */
+.card[hidden],.steps[hidden]{display:none!important}
+.wiz{position:sticky;top:96px;max-height:calc(100vh - 112px);display:flex;flex-direction:column;overflow:hidden}
+.whead{padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.whead small{font:500 12px Archivo,sans-serif;color:var(--gold-ink);text-transform:uppercase;letter-spacing:.05em}
+.whead h2{font-size:23px;color:var(--blue3);margin-top:2px}
+.whead p{margin:4px 0 10px;font-size:14px;color:var(--mute)}
+.prog{height:6px;border-radius:9px;background:var(--sky)}.prog i{display:block;height:100%;border-radius:9px;background:var(--orange);transition:width .3s}
+.wbody{overflow:auto;padding:12px 14px;flex:1}
+.grp2{border:0;margin:0 0 14px;padding:0}
+.grp2 legend{font:500 14px Archivo,sans-serif;color:var(--ink);margin-bottom:8px;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.opts{display:grid;gap:8px}
+.opts.chips2{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;color:inherit;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--sky2);background:#f8fbfe}
+.opt.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px #39a2da33}
+.opts.pics .opt{padding:8px}
+.opt img,.opt .none{width:92px;height:64px;border-radius:10px;background:linear-gradient(160deg,#f4f9fd,#dcebf5);object-fit:cover;flex:none;display:grid;place-items:center;color:var(--mute)}
+.ot{display:block;flex:1}
+.ot b{font:500 15px/1.2 Archivo,sans-serif}
+.ot em{display:inline-block;margin-left:6px;font:500 11px Archivo,sans-serif;font-style:normal;color:#8a5200;background:#fdebd3;border-radius:999px;padding:1px 8px;vertical-align:2px}
+.ot small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
+.chips2 .opt{justify-content:center;text-align:center}.chips2 .ot em{display:block;margin:3px auto 0;width:max-content}
+.opts.chips2 .opt:has(small){justify-content:flex-start;text-align:left}
+.wnav{display:flex;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--line)}
+.wnav .btn{flex:1}.wnav .btn.cta{flex:2;width:auto}
+.wnav.col{flex-direction:column}.wnav.col .btn{width:100%}
+.btn:disabled{opacity:.45}
+.link{border:0;background:none;color:var(--blue2);font:500 13px Archivo,sans-serif;padding:6px;text-decoration:underline;text-underline-offset:2px}
+.review{list-style:none;margin:0;padding:0}
+.review li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.review span{font-size:12px;color:var(--mute);grid-column:1}.review b{font:500 14px/1.3 Archivo,sans-serif;grid-column:1}
+.review .link{grid-column:2;grid-row:1/3;align-self:center}
+.wback{margin:12px 16px 0}
+.steps ol{display:flex;gap:4px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);overflow-x:auto;scrollbar-width:none}
+.steps li{flex:1}
+.steps button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:none;border-radius:10px;padding:7px 8px;font:500 13px Archivo,sans-serif;color:var(--mute);white-space:nowrap}
+.steps button span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sky);color:var(--blue2);font-size:12px}
+.steps button.ok span{background:var(--blue);color:#fff}
+.steps button.on{background:var(--sky);color:var(--blue3)}.steps button.on span{background:var(--orange);color:var(--ink)}
+.steps button:not(:disabled):hover{color:var(--blue2)}
+.steps button:disabled{opacity:.5;cursor:default}
+body.locked .detail,body.locked #bUndo,body.locked #bClear,body.locked .bar .sep{display:none}
+body.locked .help{display:none}
+@media(max-width:1180px){.wiz{position:static;max-height:none}}
+@media(max-width:760px){.wiz{position:static;max-height:none}.wbody{overflow:visible}.steps button{padding:6px}}
+.steps button span{flex:none}
+@media(max-width:1400px){.steps li{flex:none}.steps li:has(.on){flex:1}.steps button:not(.on){font-size:0;gap:0;padding:7px 5px}.steps button:not(.on) span{font-size:12px}}
+
+/* ---------- marca nueva (logo BlueFence sobre tinta) ---------- */
+h1,h2,h3{letter-spacing:-.01em}
+.top{background:var(--ink);border-bottom-color:var(--gold)}
+.brand img{height:50px}
+.brand .div{background:rgba(255,255,255,.16)}
+.tt h1{color:#fff}.tt span{color:#aeb6bd}
+.top .btn.ghost{background:rgba(255,255,255,.1);color:#fff}.top .btn.ghost:hover{background:rgba(255,255,255,.18)}
+.qh{border-bottom-color:var(--gold)}.qh img{height:44px}
+.total{background:var(--ink)}
+.total::after{background:var(--gold)}
+.item .plus{color:var(--ink)}
+@media(max-width:760px){.brand img{height:38px}}
+/* landing: lo que se ve o se oculta según la página (el resto está en landing.css) */
+.landing{display:none}
+body.is-landing{background:#fff}
+body.is-landing .landing{display:block}
+body.is-landing>.top,body.is-landing>.app,body.is-landing>.bot,body.is-landing>dialog{display:none}
+.whead h2,.cardHead h2,.tt h1,.total strong,.detail h3,.qbody h2{font-stretch:112%;font-weight:600}
+
+/* ---------- auditoría del armador (dic. 2026) ---------- */
+/* 07: mismos botones que la landing: esquinas de 4 px, azul de texto con letra blanca, peso medio */
+.btn{border-radius:4px;font-weight:500}
+.btn.cta{background:#1d6fa5;color:#fff;box-shadow:none}.btn.cta:hover{background:#185f8e}
+.btn.ghost{border-radius:4px}
+.chips button{border-radius:4px}
+.card{border-radius:10px}
+.opt{border-radius:8px;border-width:1px}.opt.on{border-width:2px;padding:7px 11px}.opts.pics .opt.on{padding:7px}
+.ot b{font-weight:500}
+.whead small{font-weight:600}
+.row b{font-weight:500}
+.ot em{border-radius:4px}
+/* 08: borde de foco sólido que se ve (5,4:1 sobre blanco, 3,3:1 sobre la barra negra) */
+button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #1d6fa5;outline-offset:2px}
+.top a:focus-visible,.top button:focus-visible{outline-color:#39a2da}
+/* 12: salto al contenido, visible solo con teclado */
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:#fff;color:var(--ink);padding:10px 16px;border-radius:4px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+.app:focus{outline:none}
+/* 05: sin piezas, el total no compite con la pregunta del paso */
+.total.empty strong{font-size:20px;font-weight:500;opacity:.9}
+/* 06: por qué "Siguiente" está desactivado */
+.whint{margin:0;padding:10px 14px 0;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.whint+.wnav{border-top:0}
+.wnav .btn.cta:only-child{flex:1}
+/* ajuste fino: ayuda del 3D más legible */
+.help{max-width:52%;text-align:right;line-height:1.35}
+@media(max-width:760px){
+ /* 04: en el celular el 3D queda fijo arriba y los pasos se recorren debajo, con "Siguiente" siempre a mano */
+ .stage{position:sticky;top:58px;z-index:6;gap:8px;background:var(--bg);padding-bottom:6px}
+ .fig{height:34vh;min-height:220px}
+ body.locked .stage .steps{display:none}
+ .wiz{overflow:visible}
+ .wiz .wnav{position:sticky;bottom:0;z-index:3;background:#fff;border-radius:0 0 10px 10px;box-shadow:0 -8px 16px rgba(20,22,24,.06)}
+ .whint{position:sticky;bottom:68px;z-index:3;background:#fff;padding-bottom:6px}
+ /* 10: barra de pasos solo con números, sin superponerse */
+ .steps li,.steps li:has(.on){flex:1}
+ .steps button,.steps button.on{font-size:0;gap:0;padding:6px 0}
+ .steps button span{font-size:12px}
+ /* 11: "Animales" con su texto y un área de toque más grande */
+ .tog span{display:inline}.tog{min-height:40px}.tog input{width:20px;height:20px}
+}

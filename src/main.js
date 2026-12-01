@@ -1,17 +1,27 @@
-import './style.css';
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CAT } from './catalog.js';
 import { HIST } from './history.js';
 import { PEND } from './pending.js';
+import { models } from './models.js';
+import { STEPS, rec, layout, chosen, shown } from './wizard.js';
 
 const BY=Object.fromEntries(CAT.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const fmt=n=>'US$ '+Math.round(n).toLocaleString('es-AR');
 let P=[],sel=null,hist=[],nid=1,showCows=true;
-// Modo interno: agregando #interno a la dirección se ven el historial de pedidos y las piezas a revisar.
-const INTERNAL=location.hash==='#interno';
+// Modo admin: entrando a /admin se ven precios, presupuesto, historial de pedidos y piezas a revisar.
+// Sin /admin es la vista cliente: arma la instalación y pide cotización.
+const ADMIN=/\/admin\/?$/.test(location.pathname);
+const INTERNAL=ADMIN;
+document.body.classList.toggle('admin',ADMIN);
+document.title=ADMIN?'Admin · Armador BlueFence':'Armá tu instalación · BlueFence';
 const THUMB={};
+// Vista cliente: se arma con el asistente paso a paso. "manual" = ajuste fino (mover piezas a mano).
+let cfg={},step=0,maxStep=0,manual=false,herdAt={x:-16.05,z:.35},DECOR=[];
+const LOCK=()=>!ADMIN&&!manual;
+let frame=()=>{},onThumbs=()=>{};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- presupuesto (funciona aunque falle el 3D) ---------- */
@@ -19,11 +29,17 @@ function totals(){
 const q={};P.forEach(p=>q[p.k]=(q[p.k]||0)+1);
 let fob=0,kg=0,cbm=0,rows='';
 CAT.filter(c=>q[c.k]).forEach(c=>{const n=q[c.k];fob+=n*c.cost;kg+=n*c.kg;cbm+=n*c.cbm;
-rows+=`<div class="row"><div><b>${c.name}</b><small>${c.code} · ${fmt(c.cost)} c/u</small></div><span class="q">${n}</span><span class="s">${fmt(n*c.cost)}</span></div>`});
-$('bom').innerHTML=rows||'<p class="none">Todavía no hay piezas.<br>Sumalas desde el catálogo.</p>';
-$('tFob').textContent=fmt(fob);$('tCount').textContent=`${P.length} pieza${P.length===1?'':'s'} · precios FOB en dólares`;
+rows+=ADMIN?`<div class="row"><div><b>${c.name}</b><small>${c.code} · ${fmt(c.cost)} c/u</small></div><span class="q">${n}</span><span class="s">${fmt(n*c.cost)}</span></div>`
+:`<div class="row"><div><b>${c.name}</b><small>${c.code}</small></div><span class="q">${n}</span></div>`});
+/* vacío: en el armado paso a paso no hay catálogo a la vista, así que la indicación cambia */
+$('bom').innerHTML=rows||(ADMIN||manual?'<p class="none">Todavía no hay piezas.<br>Sumalas desde el catálogo.</p>':'<p class="none">Todavía no hay piezas.<br>Elegí las partes en los pasos del armado.</p>');
+const np=P.length?`${P.length} pieza${P.length===1?'':'s'}`:'Sin piezas todavía';
+$('tFob').closest('.total').classList.toggle('empty',!P.length);
+if(ADMIN){$('tFob').textContent=fmt(fob);$('tCount').textContent=np+' · precios FOB en dólares'}
+else{$('tFob').textContent=np;$('tCount').textContent=P.length?'Armala y pedí tu cotización sin compromiso.':'Cuando sumes partes, podés pedir la cotización.'}
+const bq=$('bQuote');if(bq)bq.disabled=!P.length;
 return{q,fob,kg,cbm}}
-function save(){try{localStorage.setItem('super-fence-plan3d',JSON.stringify({P}))}catch(e){}}
+function save(){try{if(ADMIN)localStorage.setItem('super-fence-plan3d',JSON.stringify({P}));else localStorage.setItem('bf-armado',JSON.stringify({cfg,step,maxStep,manual,P:manual?P:null}))}catch(e){}}
 function snap(){hist.push(JSON.stringify(P));if(hist.length>60)hist.shift()}
 function add(k,x,z,r=0){P.push({id:nid++,k,x,z,r});return P[P.length-1]}
 
@@ -49,15 +65,17 @@ const TN={pedido:'Pedido',lista:'En armado',cotizacion:'Cotización'};
 function showHist(k){const el=$('hist');
 if(!k){el.className='card detail empty';el.innerHTML='Tocá una pieza de la maqueta para ver su ficha.';return}
 const c=BY[k],n=P.filter(p=>p.k===k).length;el.className='card detail';
-let h=`${THUMB[k]?`<img src="${THUMB[k]}" alt="">`:'<i></i>'}<div><h3>${esc(c.name)}<span class="code">${esc(c.code)}</span></h3><p>${esc(c.d||'')}</p><div class="price">${fmt(c.cost)} <small>c/u FOB · ${n} en esta instalación</small></div></div>`;
+let h=`${THUMB[k]?`<img src="${THUMB[k]}" alt="">`:'<i></i>'}<div><h3>${esc(c.name)}<span class="code">${esc(c.code)}</span></h3><p>${esc(c.d||'')}</p>${ADMIN?`<div class="price">${fmt(c.cost)} <small>c/u FOB · ${n} en esta instalación</small></div>`:`<div class="price"><small>${n} en esta instalación</small></div>`}</div>`;
 if(INTERNAL){const H=HIST[k]||[],np=new Set(H.filter(r=>r.t==='pedido').map(r=>r.doc.split(' ·')[0])).size,nq=H.filter(r=>r.t==='cotizacion').length;
 h+=`<div class="ht"><h4>Historial de pedidos · ${np?`pedida en ${np} pedido${np>1?'s':''}`:'nunca pedida'}${nq?` · ${nq} cotizaci${nq>1?'ones':'ón'}`:''}</h4>`+
 (H.length?`<table><thead><tr><th>Documento</th><th>Fecha</th><th class="n">Cant.</th><th class="n">Precio FOB</th></tr></thead><tbody>${H.map(r=>`<tr><td><span class="tag ${r.t}">${TN[r.t]}</span> <b>${r.doc}</b><br><small>${r.ref}${r.prov!=='—'?' · '+r.prov:''}${r.nota?' · '+r.nota:''}</small></td><td>${r.f}</td><td class="n">${r.q??r.qn}</td><td class="n">${r.p!=null?'US$ '+r.p.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No aparece en los pedidos cargados.</p>')+'</div>'}
 el.innerHTML=h}
 
 /* piezas de los pedidos que todavía no están en el armador */
-if(!INTERNAL)$('pend').remove();
-else{$('foot').textContent='Costos: últimas cotizaciones FOB Tianjin de Anping Aobiao / Fansi (jul–nov 2026). Modo interno.';
+if(!INTERNAL){$('pend').remove();$('bCopy').remove();$('txt').remove();
+$('foot').textContent='Los modelos 3D son ilustrativos. La cotización final la confirma el equipo de BlueFence.'}
+else{$('tLabel').textContent='Presupuesto (admin)';$('bQuote').remove()}
+if(INTERNAL){$('foot').textContent='Costos: últimas cotizaciones FOB Tianjin de Anping Aobiao / Fansi (jul–nov 2026). Modo interno.';
 const n=PEND.reduce((s,g)=>s+g.items.length,0),nq=PEND.reduce((s,g)=>s+g.items.filter(i=>i.q).length,0);
 $('pend').innerHTML=`<summary>Piezas a revisar <span>${n} piezas de los pedidos no están en el armador · ${nq} con dudas</span></summary>`+
 PEND.map(g=>`<h4>${g.g}</h4><ul>${g.items.map(i=>`<li><b>${i.name}</b> <code>${i.code}</code><br><small>${i.d}</small>${i.q?`<div class="q">❓ ${i.q}</div>`:''}</li>`).join('')}</ul>`).join('')}
@@ -65,85 +83,7 @@ PEND.map(g=>`<h4>${g.g}</h4><ul>${g.items.map(i=>`<li><b>${i.name}</b> <code>${i
 /* ---------- 3D ---------- */
 function start3D(){
 const T=THREE,fig=$('fig');
-const M=(c,m=.15,r=.5)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r});
-const galv=M('#b9c2c8'),galvD=M('#8f99a0'),sheet=M('#a9b2b8',.1,.6),green=M('#3c7a48',.2,.5),floor=M('#6d757a',.1,.8),yellow=M('#d9a13b',.2,.5),hide=M('#5a3b26',0,.9),white=M('#efe8da',0,.9),dark=M('#2b2b2b',0,.8);
-const V=(x,y,z)=>new T.Vector3(x,y,z);
-const box=(g,m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
-const beam=(g,m,a,b,s=.05)=>{const d=b.clone().sub(a),L=d.length(),o=new T.Mesh(new T.BoxGeometry(L,s,s),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(1,0,0),d.normalize());o.castShadow=true;g.add(o);return o};
-const tube=(g,m,a,b,r=.021)=>{const d=b.clone().sub(a),L=d.length(),o=new T.Mesh(new T.CylinderGeometry(r,r,L,10),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.castShadow=true;g.add(o);return o};
-
-/* panel genérico de corral: postes, 6 caños ovales, 2 parantes */
-function panel(g,L=3,H=1.6,m=galv,blind=false,rails=6){const h=L/2;
-box(g,m,-h,H/2,0,.05,H,.05);box(g,m,h,H/2,0,.05,H,.05);
-for(let i=0;i<rails;i++){const y=.22+i*(H-.3)/(rails-1);box(g,m,0,y,0,L,.08,.04)}
-[-L/6,L/6].forEach(x=>box(g,m,x,H/2,0,.05,H-.1,.012));
-[-h,h].forEach(x=>box(g,galvD,x,.01,0,.3,.02,.3));
-if(blind)box(g,sheet,0,H/2+.02,.025,L-.06,H-.2,.008)}
-function gate(g,L=3,H=1.28,m=galv){const h=L/2;
-tube(g,m,V(-h,0,0),V(-h,H,0),.03);tube(g,m,V(h,.08,0),V(h,H,0),.025);
-for(let i=0;i<6;i++){const y=.12+i*(H-.16)/5;tube(g,m,V(-h,y,0),V(h,y,0))}
-tube(g,m,V(-h,H*.15,0),V(h,H*.95,0),.018);
-box(g,dark,-h-.12,H/2,0,.12,H+.4,.12);/* poste de colgado */}
-function raceWall(g,withPlat){const t=new T.Group(),H=1.85;g.add(t);t.rotation.x=-Math.atan2(.525,1.75);
-box(t,galv,-1.5,H/2,0,.05,H,.05);box(t,galv,1.5,H/2,0,.05,H,.05);box(t,galv,0,H-.03,0,3,.05,.05);box(t,galv,0,.05,0,3,.05,.05);
-box(t,sheet,0,H/2,.02,2.95,H-.15,.01);
-if(withPlat){box(g,galvD,0,1.0,-.95,3,.04,.6);
-for(let x=-1.4;x<=1.41;x+=.2)box(g,galv,x,1.025,-.95,.04,.012,.58);
-[-1.45,1.45].forEach(x=>{beam(g,galv,V(x,0,-1.2),V(x,1,-1.2));beam(g,galv,V(x,.05,-.3),V(x,.98,-1.2))});
-tube(g,galv,V(-1.5,1.9,-1.22),V(1.5,1.9,-1.22),.02);[-1.45,0,1.45].forEach(x=>tube(g,galv,V(x,1,-1.22),V(x,1.9,-1.22),.02))}}
-function vframe(g){const p=[V(-.225,0,0),V(-.78,1.78,0),V(.78,1.78,0),V(.225,0,0)];
-beam(g,galv,p[0],p[1]);beam(g,galv,p[3],p[2]);beam(g,galv,p[0],p[3]);beam(g,galv,p[1],p[2]);
-box(g,galvD,0,.01,0,.6,.02,.2)}
-function headgate(g){const H=2.52;
-[-.76,.76].forEach(x=>box(g,galv,x,H/2,0,.06,H,.06));box(g,galv,0,H-.03,0,1.58,.06,.08);box(g,galv,0,.04,0,1.58,.06,.08);
-[-1,1].forEach(s=>{box(g,sheet,s*.5,.75,0,.48,1.3,.02);beam(g,galv,V(s*.1,.08,0),V(s*.22,H-.1,0),.06);beam(g,galv,V(s*.22,1.45,0),V(s*.74,1.45,0),.05)});
-beam(g,yellow,V(.74,H-.1,0),V(1.15,H+.3,0),.04)}
-function crush(g){const L=3.05,W=.85,H=2.25,h=L/2,w=W/2,xs=[-h,-.5,.5,h];
-box(g,floor,0,.12,0,L,.06,W);[-w+.05,w-.05].forEach(z=>box(g,galvD,0,.05,z,L,.08,.08));
-for(const x of xs)for(const z of [-w,w])box(g,galv,x,H/2,z,.06,H,.06);
-[-w,w].forEach(z=>{box(g,galv,0,H,z,L,.06,.06);box(g,sheet,0,.6,z,L,.9,.012);[1.3,1.65,2.0].forEach(y=>box(g,galv,0,y,z,L,.05,.04))});
-xs.forEach(x=>box(g,galv,x,H,0,.06,.06,W));
-[-w,w].forEach(z=>box(g,yellow,0,1.5,z*1.04,.9,.5,.02));
-box(g,galv,-h-.04,H/2,0,.04,H-.1,W);/* puerta trasera guillotina */
-for(let z=-.3;z<=.31;z+=.15)box(g,galvD,-h-.07,H/2,z,.03,H-.2,.03)}
-function draft(g){const L=3,W=.85,H=2.1,h=L/2,w=W/2;
-for(const x of [-h,0,h])for(const z of [-w,w])box(g,galv,x,H/2,z,.06,H,.06);
-[-w,w].forEach(z=>{box(g,galv,0,H,z,L,.06,.06);box(g,sheet,-h/2,.75,z,h-.05,1.3,.012);
-for(let i=0;i<5;i++)box(g,galv,h/2,.25+i*.38,z,h-.1,.06,.03)});
-[-h,0,h].forEach(x=>box(g,galv,x,H,0,.06,.06,W));
-for(let i=0;i<5;i++)box(g,yellow,h,.25+i*.38,0,.03,.06,W-.06);
-beam(g,yellow,V(0,H+.05,0),V(-.6,H+.4,0),.04)}
-function ramp(g){const L=3.23,W=.71,h=L/2,top=1.2,a=Math.atan2(top,L),c=Math.cos(a);
-const f=box(g,floor,0,top/2+.03,0,L/c,.05,W);f.rotation.z=a;
-for(let i=1;i<12;i++){const x=-h+i*L/12;const k=box(g,galvD,x,(x+h)*top/L+.07,0,.04,.04,W);}
-[-1,1].forEach(s=>{const w=box(g,sheet,0,top/2+.62,s*(W/2+.02),L/c,1.1,.016);w.rotation.z=a;
-const r=box(g,galv,0,top/2+1.2,s*(W/2+.02),L/c,.05,.05);r.rotation.z=a;
-[-h,-h/3,h/3,h].forEach(x=>box(g,galv,x,((x+h)*top/L+1.2)/2+.02,s*(W/2+.03),.05,(x+h)*top/L+1.2,.05))});
-box(g,floor,h+.3,top+.03,0,.6,.05,1.43);[-1,1].forEach(s=>box(g,galv,h+.55,(top+1.1)/2,s*.7,.05,top+1.1,.05));
-[-.6,.6].forEach(z=>box(g,galvD,h+.05,top/2,z,.08,top,.08))}
-function forceYard(g){const R=4,cz=R-.45,H=1.85,N=14;
-for(let i=0;i<N;i++){const a0=Math.PI/2+i*Math.PI/N,a1=a0+Math.PI/N,mid=(a0+a1)/2;
-if(Math.abs(mid-Math.PI)<.2)continue;/* entrada desde el corral */
-const p0=V(R*Math.cos(a0),0,cz+R*Math.sin(a0)),p1=V(R*Math.cos(a1),0,cz+R*Math.sin(a1)),len=p0.distanceTo(p1);
-const seg=new T.Group();seg.position.copy(p0).add(p1).multiplyScalar(.5);seg.rotation.y=-Math.atan2(p1.z-p0.z,p1.x-p0.x);g.add(seg);
-box(seg,sheet,0,H/2,0,len,H-.1,.02);box(seg,galv,0,H,0,len,.05,.05);box(seg,galv,len/2,H/2,0,.06,H,.06)}
-const sw=new T.Group();sw.position.set(0,0,(.45+cz+R)/2);sw.rotation.y=Math.PI/2;g.add(sw);
-box(sw,sheet,0,H/2,0,cz+R-.5,H-.1,.02);box(sw,galv,0,H,0,cz+R-.45,.05,.05);
-const cg=new T.Group();cg.position.set(0,0,cz);cg.rotation.y=Math.PI*.78;g.add(cg);
-box(cg,galv,0,H/2+.1,0,.1,H+.2,.1);for(let i=0;i<5;i++)box(cg,yellow,(R-.3)/2,.3+i*.35,0,R-.3,.05,.04);
-box(cg,galvD,R-.3,.9,0,.06,1.8,.06);box(g,galvD,0,.02,cz,.5,.04,.5)}
-function build(k){const g=new T.Group();
-switch(k){case 'panel':panel(g);break;case 'blindp':panel(g,3,1.6,galv,true);break;case 'horse':panel(g,3,1.6,green);break;
-case 'manway':panel(g,3,2.5,galv,false,8);box(g,yellow,0,1.0,.03,.7,2,.03);break;
-case 'gate3':gate(g,3);break;case 'gate4':gate(g,4,1.28,galvD);break;
-case 'race':raceWall(g,false);break;case 'racep':raceWall(g,true);break;case 'vframe':vframe(g);break;
-case 'slide':{box(g,galv,0,1,0,.9,2,.04);box(g,sheet,0,1,.02,.84,1.9,.01);box(g,dark,0,2.1,0,1.9,.06,.06);break}
-case 'crush':crush(g);break;case 'head':headgate(g);break;case 'draft':draft(g);break;case 'ramp':ramp(g);break;case 'fy':forceYard(g);break}
-g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g}
-function cowMesh(){const g=new T.Group();box(g,hide,0,.95,0,1.6,.75,.6);box(g,white,-.3,1.05,.31,.5,.4,.01);
-box(g,hide,.95,1.1,0,.45,.4,.36);box(g,white,1.18,1.05,0,.06,.25,.3);
-[[.6,.22],[.6,-.22],[-.6,.22],[-.6,-.22]].forEach(([x,z])=>box(g,hide,x,.3,z,.14,.6,.14));
-[-1,1].forEach(s=>box(g,white,.95,1.35,s*.2,.05,.05,.18));return g}
+const V=(x,y,z)=>new T.Vector3(x,y,z);const {build,cowMesh}=models(T);
 
 /* escena */
 const R3=new T.WebGLRenderer({antialias:true,alpha:true});R3.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -158,25 +98,31 @@ Object.assign(sun.shadow.camera,{left:-28,right:28,top:20,bottom:-20,far:90});su
 const ground=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0x9b8b68,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const grass=new T.Mesh(new T.RingGeometry(30,110,64),new T.MeshStandardMaterial({color:0x7d9c50,roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=.005;scene.add(grass);
 const grid=new T.GridHelper(48,48,0x8c7f5e,0x958866);grid.position.y=.01;grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
-const world=new T.Group();scene.add(world);const herd=new T.Group();scene.add(herd);
+const world=new T.Group();scene.add(world);const deco=new T.Group();scene.add(deco);const herd=new T.Group();scene.add(herd);
 [[-18,-2,.3],[-15.5,-2.5,-.5],[-18.2,2,1.2],[-14.6,1.2,.2],[-16.4,-.2,-1.4],[-13.6,3.6,.7]].forEach(([x,z,r])=>{const c=cowMesh();c.position.set(x,0,z);c.rotation.y=r;herd.add(c)});
-const selBox=new T.BoxHelper(undefined,0xf0941d);selBox.visible=false;selBox.material.depthTest=false;selBox.renderOrder=9;scene.add(selBox);
+const selBox=new T.BoxHelper(undefined,0x39a2da);selBox.visible=false;selBox.material.depthTest=false;selBox.renderOrder=9;scene.add(selBox);
 const objs=new Map();
 function views(v){if(v==='top'){cam.position.set(0,52,.01)}else if(v==='low'){cam.position.set(1,2.4,7.5)}else cam.position.set(-20,24,30);ctl.target.set(v==='low'?5:0,v==='low'?1:0,0);ctl.update()}
 views('3d');
+let goPos=null,goTgt=null;ctl.addEventListener('start',()=>{goPos=null});
+frame=()=>{const b=new T.Box3().setFromObject(world).union(new T.Box3().setFromObject(deco));if(b.isEmpty()){goTgt=V(0,0,0);goPos=V(-14,17,21);return}
+const c=b.getCenter(V(0,0,0)),sz=b.getSize(V(0,0,0)),r=Math.max(sz.x,sz.z,6);c.y=0;
+goTgt=c;goPos=c.clone().add(V(-.5,.62,.75).normalize().multiplyScalar(r*1.3+6))};
 draw=()=>{for(const o of objs.values()){world.remove(o);o.traverse(m=>m.geometry&&m.geometry.dispose())}objs.clear();
 for(const p of P){const o=build(p.k);o.position.set(p.x,0,p.z);o.rotation.y=-p.r*Math.PI/180;o.userData.pid=p.id;world.add(o);objs.set(p.id,o)}
-herd.visible=showCows;hl();ui();totals();save()};
+deco.children.slice().forEach(o=>{deco.remove(o);o.traverse(m=>m.geometry&&m.geometry.dispose())});
+for(const p of DECOR){const o=build(p.k);o.position.set(p.x,0,p.z);o.rotation.y=-p.r*Math.PI/180;deco.add(o)}
+herd.visible=showCows;herd.position.set(herdAt.x+16.05,0,herdAt.z-.35);hl();ui();totals();save()};
 function hl(){const o=objs.get(sel);if(o){selBox.setFromObject(o);selBox.visible=true}else selBox.visible=false}
 function resize(){const w=fig.clientWidth,h=fig.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
-(function loop(){ctl.update();R3.render(scene,cam);requestAnimationFrame(loop)})();
+(function loop(){if(goPos){cam.position.lerp(goPos,.1);ctl.target.lerp(goTgt,.1);if(cam.position.distanceTo(goPos)<.05)goPos=null}ctl.update();R3.render(scene,cam);requestAnimationFrame(loop)})();
 
 /* arrastrar piezas sobre el suelo */
 const ray=new T.Raycaster(),ndc=new T.Vector2(),plane=new T.Plane(V(0,1,0),0),hit=new T.Vector3();
 const setNdc=e=>{const r=R3.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)};
 let drag=null,down=null;
-fig.addEventListener('pointerdown',e=>{if(e.target!==R3.domElement)return;down={x:e.clientX,y:e.clientY};setNdc(e);
+fig.addEventListener('pointerdown',e=>{if(e.target!==R3.domElement||LOCK())return;down={x:e.clientX,y:e.clientY};setNdc(e);
 const h=ray.intersectObjects(world.children,true)[0];if(!h)return;
 let o=h.object;while(o&&o.userData.pid===undefined)o=o.parent;if(!o)return;
 const p=P.find(q=>q.id===o.userData.pid);sel=p.id;hl();ui();ctl.enabled=false;
@@ -198,12 +144,12 @@ tc.position.copy(ctr).add(V(-.55,.45,.85).normalize().multiplyScalar(sz*1.25));t
 THUMB[c.k]=tr.domElement.toDataURL();const img=document.querySelector(`.item[data-k="${c.k}"] i`);if(img){const im=new Image();im.src=THUMB[c.k];im.alt='';img.replaceWith(im)}
 ts.remove(o);o.traverse(m=>m.geometry&&m.geometry.dispose())}
 tr.dispose()}catch(e){}
-draw()}
+draw();onThumbs();frame()}
 
 /* ---------- catálogo y botones ---------- */
 const GR=['Todas',...new Set(CAT.map(c=>c.g))];let fil='Todas';
 const renderCat=()=>{let gname='';$('cat').innerHTML=CAT.filter(c=>fil==='Todas'||c.g===fil).map(c=>{const head=c.g!==gname&&fil==='Todas'?`<div class="grp">${gname=c.g}</div>`:'';
-return head+`<button class="item" data-k="${c.k}" aria-label="Sumar ${esc(c.name)}">${THUMB[c.k]?`<img src="${THUMB[c.k]}" alt="">`:'<i></i>'}<span><b>${esc(c.name)}</b><small>${esc(c.d||c.code)}</small><span class="pr">${fmt(c.cost)}</span></span><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`}).join('')};
+return head+`<button class="item" data-k="${c.k}" aria-label="Sumar ${esc(c.name)}">${THUMB[c.k]?`<img src="${THUMB[c.k]}" alt="">`:'<i></i>'}<span><b>${esc(c.name)}</b><small>${esc(c.d||c.code)}</small>${ADMIN?`<span class="pr">${fmt(c.cost)}</span>`:''}</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`}).join('')};
 $('chips').innerHTML=GR.map(g=>`<button role="tab" class="${g===fil?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fil=b.dataset.g;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b));renderCat()});
 renderCat();
@@ -215,19 +161,85 @@ $('bRot').onclick=()=>rot(90);$('bRotL').onclick=()=>rot(-15);$('bDel').onclick=
 $('bDup').onclick=()=>{const p=cur();if(!p)return;snap();sel=add(p.k,p.x+1,p.z+1,p.r).id;draw()};
 $('bUndo').onclick=()=>{if(!hist.length)return;P=JSON.parse(hist.pop());sel=null;draw()};
 $('bClear').onclick=()=>{snap();P=[];sel=null;draw()};
-$('bPreset').onclick=()=>{snap();sel=null;presetData();draw()};
+if(ADMIN)$('bPreset').onclick=()=>{snap();sel=null;presetData();draw()};
 $('cCows').onchange=e=>{showCows=e.target.checked;draw()};
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
 if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('bUndo').click()}
 else if(e.key==='Delete'||e.key==='Backspace'){if(cur()){e.preventDefault();del()}}
-else if(e.key==='r'||e.key==='R')rot(90)});
-$('bCopy').onclick=()=>{const t=totals();let s='Presupuesto BlueFence – instalación de manejo de hacienda\n\n';
+else if(e.key==='r'||e.key==='R')rot(90)
+/* con una pieza elegida, las flechas la mueven 0,5 m (con Shift, 0,1 m) */
+else if(/^Arrow/.test(e.key)&&cur()&&!LOCK()){e.preventDefault();const p=cur(),d=e.shiftKey?.1:.5;snap();
+ if(e.key==='ArrowLeft')p.x-=d;else if(e.key==='ArrowRight')p.x+=d;else if(e.key==='ArrowUp')p.z-=d;else p.z+=d;p.x=+p.x.toFixed(2);p.z=+p.z.toFixed(2);draw()}});
+if(ADMIN)$('bCopy').onclick=()=>{const t=totals();let s='Presupuesto BlueFence – instalación de manejo de hacienda\n\n';
 CAT.filter(c=>t.q[c.k]).forEach(c=>s+=`${t.q[c.k]} x ${c.name} (${c.code}) — ${fmt(c.cost)} c/u = ${fmt(t.q[c.k]*c.cost)}\n`);
 s+=`\nTOTAL: ${fmt(t.fob)} (FOB, dólares)`;
 const ta=$('txt');ta.value=s;ta.style.display='block';
 const lab=$('bCopy').querySelector('span');try{navigator.clipboard.writeText(s).then(()=>{lab.textContent='¡Copiado!';setTimeout(()=>lab.textContent='Copiar presupuesto',2000)},()=>ta.select())}catch(e){ta.select()}};
 
-try{const d=JSON.parse(localStorage.getItem('super-fence-plan3d')||localStorage.getItem('bf-plan3d')||'null');if(d&&d.P&&d.P.length){P=d.P.filter(p=>BY[p.k]);nid=Math.max(0,...P.map(p=>p.id))+1}}catch(e){}
-if(!P.length)presetData();
+/* ---------- pedido de cotización (vista cliente) ---------- */
+const PAISES=[['Argentina','54'],['Uruguay','598'],['Paraguay','595'],['Brasil','55'],['Bolivia','591'],['Chile','56'],['Perú','51'],['Colombia','57'],['Ecuador','593'],['Venezuela','58'],['México','52'],['Guatemala','502'],['Honduras','504'],['El Salvador','503'],['Nicaragua','505'],['Costa Rica','506'],['Panamá','507'],['República Dominicana','1'],['Estados Unidos','1'],['España','34'],['Otro país','']];
+if(!ADMIN){const dlg=$('quote'),form=$('qForm'),pais=$('qPais'),pref=$('qPref');
+pais.innerHTML='<option value="">Elegí tu país</option>'+PAISES.map(([n,c])=>`<option value="${esc(n)}" data-c="${c}">${esc(n)}</option>`).join('');
+pais.onchange=()=>{const c=pais.selectedOptions[0]?.dataset.c;pref.value=c?'+'+c:''};
+pais.value='Argentina';pais.onchange();
+const close=()=>dlg.close();
+$('bQuote').onclick=()=>{const t=totals();
+$('qSum').innerHTML=`<b>Tu instalación · ${P.length} pieza${P.length===1?'':'s'}</b><ul>${CAT.filter(c=>t.q[c.k]).map(c=>`<li><span>${t.q[c.k]}×</span> ${esc(c.name)}</li>`).join('')}</ul>`;
+$('qStep').hidden=false;$('qDone').hidden=true;$('qErr').hidden=true;dlg.showModal()};
+$('qClose').onclick=close;$('qOk').onclick=close;
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+form.onsubmit=e=>{e.preventDefault();form.classList.add('tried');
+if(!form.checkValidity()){$('qErr').hidden=false;form.querySelector(':invalid')?.focus();return}
+const d=Object.fromEntries(new FormData(form));const t=totals();
+d.campo={cabezas:cfg.cab,produccion:cfg.prod,modo:cfg.modo};d.eleccion=Object.fromEntries(STEPS.slice(1,-1).map(s=>[s.short,chosen(s,cfg)]));d.piezas=CAT.filter(c=>t.q[c.k]).map(c=>({codigo:c.code,nombre:c.name,cantidad:t.q[c.k]}));
+// TODO: enviar el pedido por mail a BlueFence. Por ahora solo se muestra "en proceso".
+console.info('Pedido de cotización BlueFence (todavía no se envía):',d);
+$('qName').textContent=d.nombre;$('qStep').hidden=true;$('qDone').hidden=false;form.reset();form.classList.remove('tried');pais.value='Argentina';pais.onchange()}}
+
+/* ---------- asistente paso a paso (vista cliente) ---------- */
+function rebuild(){const L=layout(cfg);P=[];nid=1;L.pieces.forEach(p=>add(p.k,p.x,p.z,p.r));herdAt=L.herd;DECOR=L.decor;sel=null;hist=[];draw();frame()}
+const complete=s=>shown(s,cfg).every(g=>cfg[g.key]!==undefined);
+const ICON='<i class="none"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></i>';
+function setMode(){$('wiz').hidden=manual;$('catBox').hidden=!manual;$('steps').hidden=manual;
+document.body.classList.toggle('locked',LOCK());if(LOCK()){sel=null;ui()}}
+function renderSteps(){$('steps').innerHTML='<ol>'+STEPS.map((s,i)=>`<li><button data-go="${i}" class="${i===step?'on':''} ${i<step||(i<=maxStep&&complete(s)&&i!==step)?'ok':''}" ${i>maxStep?'disabled':''} ${i===step?'aria-current="step"':''}><span>${i+1}</span>${s.short}</button></li>`).join('')+'</ol>'}
+function renderWiz(){const s=STEPS[step],R=rec(cfg),el=$('wiz');renderSteps();
+const head=`<div class="whead"><small>Paso ${step+1} de ${STEPS.length}</small><h2>${s.t}</h2><p>${s.d}</p><div class="prog"><i style="width:${(step+1)/STEPS.length*100}%"></i></div></div>`;
+if(s.id==='fin'){el.innerHTML=head+`<div class="wbody"><ul class="review">${STEPS.slice(1,-1).map((t,i)=>`<li><span>${t.t}</span><b>${esc(chosen(t,cfg)||'Sin elegir')}</b><button class="link" data-go="${i+1}">Cambiar</button></li>`).join('')}</ul></div>
+<div class="wnav col"><button class="btn cta" data-act="quote"><span>Pedir cotización</span></button>
+<button class="btn ghost" data-act="manual"><svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Ajuste fino: mover piezas a mano</span></button>
+<button class="link" data-act="back">← Volver al paso anterior</button></div>`;return}
+el.innerHTML=head+`<div class="wbody">${shown(s,cfg).map(g=>`<fieldset class="grp2"><legend${g.label?'':' class="sr"'}>${g.label||s.t}</legend><div class="opts ${g.img?'pics':'chips2'}">${g.opts.map(o=>{const on=cfg[g.key]===o.v,rc=R[g.key]===o.v;
+return `<button class="opt${on?' on':''}" data-key="${g.key}" data-v="${o.v}" aria-pressed="${on}">${g.img?(o.img&&THUMB[o.img]?`<img src="${THUMB[o.img]}" alt="">`:ICON):''}<span class="ot"><b>${esc(o.name)}</b>${rc?'<em>Recomendado</em>':''}${o.d?`<small>${esc(o.d)}</small>`:''}</span></button>`}).join('')}</div></fieldset>`).join('')}</div>
+${complete(s)?'':`<p class="whint" id="whint">Para seguir, elegí ${miss(s)}.</p>`}
+<div class="wnav">${step?'<button class="btn ghost" data-act="back">Atrás</button>':''}<button class="btn cta" data-act="next" ${complete(s)?'':'disabled aria-describedby="whint"'}>${step===STEPS.length-2?'Ver resumen':'Siguiente'}</button></div>`}
+/* lo que falta elegir en el paso, para explicar por qué "Siguiente" está desactivado */
+function miss(s){const m=shown(s,cfg).filter(g=>cfg[g.key]===undefined).map(g=>g.need);return m.length>1?m.slice(0,-1).join(', ')+' y '+m[m.length-1]:m[0]}
+function go(i){if(manual){if(!confirm('Si volvés al armado paso a paso se pierden los cambios que hiciste a mano. ¿Seguir?'))return;manual=false;setMode();rebuild()}
+step=i;maxStep=Math.max(maxStep,i);renderWiz();save();$('wiz').scrollTop=0}
+function initWizard(){
+try{const d=JSON.parse(localStorage.getItem('bf-armado')||'null');if(d&&d.cfg){cfg=d.cfg;step=d.step|0;maxStep=d.maxStep|0;manual=!!d.manual}
+if(manual&&d.P){P=d.P.filter(p=>BY[p.k]);nid=Math.max(0,...P.map(p=>p.id))+1}else manual=false}catch(e){}
+{const L=layout(cfg);if(!manual)L.pieces.forEach(p=>add(p.k,p.x,p.z,p.r));herdAt=L.herd;DECOR=L.decor}
+setMode();renderWiz();onThumbs=renderWiz;
+$('wiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+if(b.dataset.key){const s=STEPS[step],g=s.groups.find(g=>g.key===b.dataset.key);cfg[g.key]=b.dataset.v;
+if(g.then)for(const k in g.then)if(cfg[k]===undefined)cfg[k]=g.then[k];
+rebuild();renderWiz();return}
+if(b.dataset.go)return go(+b.dataset.go);
+const a=b.dataset.act;if(a==='next')go(step+1);else if(a==='back')go(step-1);
+else if(a==='quote')$('bQuote').click();
+else if(a==='manual'){manual=true;setMode();save()}});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
+const bp=$('bPreset');bp.querySelector('span').textContent='Empezar de nuevo';
+bp.querySelector('svg').innerHTML='<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>';
+bp.onclick=()=>{if(P.length&&!confirm('¿Borrar lo que armaste y empezar de nuevo?'))return;cfg={};step=0;maxStep=0;manual=false;setMode();rebuild();renderWiz()};
+$('wizBack')?.remove();
+const back=document.createElement('button');back.className='btn ghost wback';back.id='wizBack';back.innerHTML='<span>← Volver al paso a paso</span>';
+back.onclick=()=>go(STEPS.length-1);$('catBox').prepend(back)}
+
+if(ADMIN){try{const d=JSON.parse(localStorage.getItem('super-fence-plan3d')||localStorage.getItem('bf-plan3d')||'null');if(d&&d.P&&d.P.length){P=d.P.filter(p=>BY[p.k]);nid=Math.max(0,...P.map(p=>p.id))+1}}catch(e){}
+if(!P.length)presetData()}
+else initWizard();
 try{start3D()}catch(e){console.error(e);$('msg').textContent='No se pudo iniciar el 3D en este navegador.';draw()}
 ui();

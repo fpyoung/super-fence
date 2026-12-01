@@ -3,29 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BlueFence · Armador de instalaciones</title>
-<link rel="icon" href="./bluefence-logo.png">
+<title>BlueFence · Mangas, bretes y corrales a tu medida</title>
+<meta name="description" content="Armá tu instalación de manejo de hacienda en 3D, paso a paso, y pedí tu cotización a BlueFence Alambrados.">
+<link rel="icon" href="/icon.png">
+<meta name="theme-color" content="#141618">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
 </head>
 <body>
+<div class="landing" id="landing">
+  <nav class="lnav" aria-label="Principal">
+    <a href="/" class="llogo" aria-label="BlueFence, inicio"><img src="/logo-dark.png" alt="BlueFence Alambrados" width="122" height="46"></a>
+    <div class="llinks" id="llinks"></div>
+    <div class="lright"><button class="lmenu" id="lmenuBtn" aria-expanded="false" aria-controls="mega">Menú</button></div>
+    <div class="mega" id="mega" hidden></div>
+  </nav>
+
+  <header class="hero">
+    <div class="hbg" aria-hidden="true"></div>
+    <div class="hcopy">
+      <h1>Tu manga, a tu medida</h1>
+      <p class="sub">Armá la instalación de manejo de hacienda en 3D y pedí la cotización</p>
+    </div>
+    <div class="hcta">
+      <a href="/armar" class="lbtn primary">Armá tu instalación</a>
+      <a href="#recorrido" class="lbtn light">Ver el recorrido</a>
+    </div>
+  </header>
+
+  <section class="chap" aria-labelledby="c1">
+    <img src="/cap-hacienda.jpg" alt="" loading="lazy" width="1376" height="768" style="object-position:70% 40%">
+    <div class="ctext left">
+      <h2 id="c1">Pensado para la hacienda</h2>
+      <p>Mangas, bretes y corrales para trabajar tranquilo, de a un animal por vez.</p>
+    </div>
+  </section>
+
+  <section class="tour" id="recorrido" aria-labelledby="tourTitle">
+    <div class="tstick">
+      <div class="tcanvas" id="tcanvas" aria-hidden="true"><p class="tload">Cargando el recorrido 3D…</p></div>
+      <div class="tpanel">
+        <h2 id="tourTitle">El recorrido</h2>
+        <ol class="tstages" id="tstages"></ol>
+      </div>
+      <div class="tprog" aria-hidden="true"><i id="tprog"></i></div>
+    </div>
+    <div class="tsteps" id="tsteps" aria-hidden="true"></div>
+  </section>
+
+  <section class="vitrina" id="productos" aria-labelledby="ptitle">
+    <div class="vin">
+      <div class="lhead">
+        <h2 id="ptitle">Productos</h2>
+        <p>Todas las piezas se combinan en el armador.</p>
+      </div>
+      <div class="ptabs" id="ptabs" role="tablist" aria-label="Categorías"></div>
+      <div class="pshow" id="pgrid"></div>
+    </div>
+  </section>
+
+  <section class="chap" aria-labelledby="c2">
+    <img src="/cap-arreo.jpg" alt="" loading="lazy" width="1584" height="672" style="object-position:60% 50%">
+    <div class="ctext left ctop">
+      <h2 id="c2">Del arreo al brete</h2>
+      <p>Sumá cada parte en el orden en que pasa la hacienda.</p>
+    </div>
+  </section>
+
+  <section class="lsec split" id="como">
+    <div class="lhead">
+      <h2>Cómo funciona</h2>
+      <p>Empezás con el campo vacío y en unos minutos tenés tu instalación armada.</p>
+      <a href="/armar" class="lbtn dark">Empezar a armar</a>
+    </div>
+    <ol class="lsteps">
+      <li><b>Contanos de tu campo</b><p>Cuántas cabezas trabajás y qué producción hacés. Con eso te recomendamos medidas.</p></li>
+      <li><b>Armala en 3D</b><p>Elegí corral, embudo, manga, brete, aparte y embarcadero, y mirá cómo queda.</p></li>
+      <li><b>Pedí tu cotización</b><p>Dejás tus datos y el equipo de BlueFence te contacta por WhatsApp o email.</p></li>
+    </ol>
+  </section>
+
+  <section class="chap end" aria-labelledby="c3">
+    <img src="/cap-embarque.jpg" alt="" loading="lazy" width="1408" height="768" style="object-position:60% 60%">
+    <div class="ctext center">
+      <h2 id="c3">Empezá con el campo vacío</h2>
+      <p>Lleva unos minutos y no tenés que registrarte</p>
+      <a href="/armar" class="lbtn primary">Armá tu instalación</a>
+    </div>
+  </section>
+
+  <footer class="lfoot"><span>BlueFence Alambrados © <span id="lyear"></span></span><a href="/armar">Armador 3D</a><a href="#productos">Productos</a><a href="#como">Cómo funciona</a></footer>
+  <a href="/armar" class="lsticky" id="lsticky">Armá tu instalación</a>
+</div>
+
 <header class="top">
+  <a href="#contenido" class="skip">Saltar al armado</a>
   <div class="brand">
-    <img src="./bluefence-logo.png" alt="BlueFence Alambrados" width="150" height="56">
+    <a href="/" aria-label="BlueFence, inicio"><img src="/logo-dark.png" alt="BlueFence Alambrados" width="132" height="50"></a>
     <span class="div" aria-hidden="true"></span>
-    <div class="tt"><b>Armador de instalaciones</b><span>Mangas, bretes, corrales y embarque</span></div>
+    <div class="tt"><h1>Armador de instalaciones</h1><span>Mangas, bretes, corrales y embarque</span></div>
   </div>
   <button class="btn ghost" id="bPreset"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg><span>Instalación modelo</span></button>
 </header>
 
-<div class="app">
-  <aside class="card cat" aria-label="Catálogo de piezas">
+<div class="app" id="contenido" tabindex="-1">
+  <aside class="card wiz" id="wiz" aria-label="Armado paso a paso" aria-live="polite" hidden></aside>
+  <aside class="card cat" id="catBox" aria-label="Catálogo de piezas">
     <div class="cardHead"><h2>Piezas</h2><span class="muted">Tocá para sumar</span></div>
     <div class="chips" id="chips" role="tablist" aria-label="Filtrar por categoría"></div>
     <div class="list" id="cat"></div>
   </aside>
 
   <main class="stage">
+    <nav class="steps" id="steps" aria-label="Pasos" hidden></nav>
     <div class="fig" id="fig">
       <div class="msg" id="msg">Cargando la maqueta 3D…</div>
       <div class="bar tl">
@@ -44,27 +134,60 @@
         <button class="ico" id="bDup" title="Duplicar" aria-label="Duplicar"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
         <button class="ico danger" id="bDel" title="Borrar (Supr)" aria-label="Borrar"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
       </div>
-      <p class="help br">Arrastrá el fondo para girar · rueda para zoom</p>
+      <p class="help br">Arrastrá el fondo para girar y usá la rueda para acercar. Con una pieza elegida: flechas para mover, R para girar.</p>
     </div>
     <section class="card detail" id="hist" aria-live="polite"></section>
     <details class="card pend" id="pend"></details>
   </main>
 
-  <aside class="card sum" aria-label="Presupuesto">
+  <aside class="card sum" aria-label="Tu instalación">
     <div class="total">
-      <span>Tu presupuesto</span>
+      <span id="tLabel">Tu instalación</span>
       <strong id="tFob">US$ 0</strong>
       <small id="tCount">0 piezas · precios FOB en dólares</small>
     </div>
     <div class="rows" id="bom"></div>
     <div class="actions">
+      <button class="btn cta" id="bQuote"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Pedir cotización</span></button>
       <button class="btn cta" id="bCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar presupuesto</span></button>
       <textarea id="txt" readonly aria-label="Texto del presupuesto"></textarea>
     </div>
     <p class="foot" id="foot">Precios FOB Tianjin en dólares estadounidenses. Los modelos 3D son ilustrativos.</p>
   </aside>
 </div>
+<dialog class="quote" id="quote" aria-labelledby="qTitle">
+  <form id="qForm" novalidate>
+    <header class="qh">
+      <img src="/logo-light.png" alt="BlueFence Alambrados" width="117" height="44">
+      <button type="button" class="ico" id="qClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="qbody" id="qStep">
+      <h2 id="qTitle">Pedí tu cotización</h2>
+      <p class="muted">Dejanos tus datos y el equipo de BlueFence te contacta con el precio de tu instalación.</p>
+      <div class="qsum" id="qSum"></div>
+      <div class="grid2">
+        <label class="f"><span>Nombre y apellido *</span><input name="nombre" required autocomplete="name"></label>
+        <label class="f"><span>Establecimiento o empresa</span><input name="empresa" autocomplete="organization"></label>
+        <label class="f"><span>País *</span><select name="pais" id="qPais" required></select></label>
+        <label class="f"><span>Provincia / localidad</span><input name="localidad" autocomplete="address-level1"></label>
+        <label class="f"><span>WhatsApp *</span><span class="wa"><input name="prefijo" id="qPref" aria-label="Código de país" inputmode="tel"><input name="whatsapp" required type="tel" inputmode="tel" autocomplete="tel-national" placeholder="11 2345 6789"></span></label>
+        <label class="f"><span>Email *</span><input name="email" required type="email" autocomplete="email"></label>
+        <label class="f"><span>Cabezas de hacienda (aprox.)</span><input name="cabezas" inputmode="numeric"></label>
+        <label class="f"><span>¿Cuándo lo necesitás?</span><select name="plazo"><option value="">Elegí una opción</option><option>Lo antes posible</option><option>En 1 a 3 meses</option><option>En 3 a 6 meses</option><option>Solo estoy averiguando</option></select></label>
+        <label class="f full"><span>Comentarios</span><textarea name="comentarios" rows="3" placeholder="Contanos lo que necesites: medidas del campo, tipo de hacienda, flete…"></textarea></label>
+      </div>
+      <p class="err" id="qErr" hidden>Completá los campos marcados con *.</p>
+      <button class="btn cta" type="submit"><span>Enviar pedido de cotización</span></button>
+    </div>
+    <div class="qbody qdone" id="qDone" hidden>
+      <div class="spin" aria-hidden="true"></div>
+      <h2>Pedido en proceso</h2>
+      <p>Gracias, <b id="qName"></b>. Estamos procesando tu pedido de cotización. El equipo de BlueFence Alambrados te va a contactar por WhatsApp o email.</p>
+      <button class="btn ghost" type="button" id="qOk">Volver al armador</button>
+    </div>
+  </form>
+</dialog>
 <footer class="bot"><span>BlueFence Alambrados</span><span>Escala real: cada cuadro del suelo es 1 m</span></footer>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/boot.js"></script>
 </body>
 </html>
