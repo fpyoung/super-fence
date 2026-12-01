@@ -81,33 +81,46 @@ $('pend').innerHTML=`<summary>Piezas a revisar <span>${n} piezas de los pedidos 
 PEND.map(g=>`<h4>${g.g}</h4><ul>${g.items.map(i=>`<li><b>${i.name}</b> <code>${i.code}</code><br><small>${i.d}</small>${i.q?`<div class="q">❓ ${i.q}</div>`:''}</li>`).join('')}</ul>`).join('')}
 
 /* ---------- 3D ---------- */
+/* pasto con un hueco donde va la tierra: si los dos pisos se superponen, la placa de video no sabe cuál
+   va adelante y parpadean (z-fighting). La forma se dibuja en XY y se acuesta, por eso el hueco usa -z. */
+const fieldWithHole=(T,R,cx,cz,hw,hd)=>{const s=new T.Shape();s.moveTo(-R,-R);s.lineTo(R,-R);s.lineTo(R,R);s.lineTo(-R,R);s.lineTo(-R,-R);
+ const h=new T.Path();h.moveTo(cx-hw,-cz-hd);h.lineTo(cx-hw,-cz+hd);h.lineTo(cx+hw,-cz+hd);h.lineTo(cx+hw,-cz-hd);h.lineTo(cx-hw,-cz-hd);s.holes.push(h);return new T.ShapeGeometry(s)};
+
 function start3D(){
 const T=THREE,fig=$('fig');
+/* los colores de los modelos están en sRGB: sin esto se ven lavados con la salida sRGB */
+T.ColorManagement.legacyMode=false;
 const V=(x,y,z)=>new T.Vector3(x,y,z);const {build,cowMesh}=models(T);
 
 /* escena */
 const R3=new T.WebGLRenderer({antialias:true,alpha:true});R3.setPixelRatio(Math.min(2,devicePixelRatio));
 R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;
+/* misma luz de atardecer que el recorrido de la landing; el cielo es la foto de fondo (cielo-armador.jpg) */
+R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1;
 fig.prepend(R3.domElement);$('msg').remove();
-const scene=new T.Scene();scene.fog=new T.Fog(0xdcecf6,70,150);
-const cam=new T.PerspectiveCamera(38,1,.1,400);
+const scene=new T.Scene();scene.fog=new T.Fog(0x0d0b09,75,170);
+const cam=new T.PerspectiveCamera(38,1,.5,400);
 const ctl=new OrbitControls(cam,R3.domElement);ctl.maxPolarAngle=Math.PI*.495;ctl.minDistance=4;ctl.maxDistance=90;ctl.enableDamping=true;
-scene.add(new T.HemisphereLight(0xe3f1ff,0x6f7a52,.55));
-const sun=new T.DirectionalLight(0xfff3df,.85);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-28,right:28,top:20,bottom:-20,far:90});sun.shadow.bias=-.0004;scene.add(sun);
-const ground=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0x9b8b68,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const grass=new T.Mesh(new T.RingGeometry(30,110,64),new T.MeshStandardMaterial({color:0x7d9c50,roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=.005;scene.add(grass);
-const grid=new T.GridHelper(48,48,0x8c7f5e,0x958866);grid.position.y=.01;grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
+scene.add(new T.HemisphereLight(0xa9bcd2,0x4a4232,1.1));
+const sun=new T.DirectionalLight(0xffc28c,2.4);sun.position.set(-30,13,-16);
+const fill=new T.DirectionalLight(0x9fc3e6,.7);fill.position.set(20,10,25);scene.add(fill);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:26,bottom:-26,far:110});sun.shadow.bias=-.0004;scene.add(sun);
+const ground=new T.Mesh(new T.PlaneGeometry(70,50),new T.MeshStandardMaterial({color:0x5e5038,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grass=new T.Mesh(fieldWithHole(T,400,0,0,35,25),new T.MeshStandardMaterial({color:0x3f4a2a,roughness:1}));grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;scene.add(grass);
+const grid=new T.GridHelper(48,48,0x8c7f5e,0x958866);grid.position.y=.01;grid.material.transparent=true;grid.material.opacity=.35;grid.visible=false;scene.add(grid);
 const world=new T.Group();scene.add(world);const deco=new T.Group();scene.add(deco);const herd=new T.Group();scene.add(herd);
 [[-18,-2,.3],[-15.5,-2.5,-.5],[-18.2,2,1.2],[-14.6,1.2,.2],[-16.4,-.2,-1.4],[-13.6,3.6,.7]].forEach(([x,z,r])=>{const c=cowMesh();c.position.set(x,0,z);c.rotation.y=r;herd.add(c)});
 const selBox=new T.BoxHelper(undefined,0x39a2da);selBox.visible=false;selBox.material.depthTest=false;selBox.renderOrder=9;scene.add(selBox);
 const objs=new Map();
-function views(v){if(v==='top'){cam.position.set(0,52,.01)}else if(v==='low'){cam.position.set(1,2.4,7.5)}else cam.position.set(-20,24,30);ctl.target.set(v==='low'?5:0,v==='low'?1:0,0);ctl.update()}
+function views(v){grid.visible=v==='top';const sc=$('scale');if(sc)sc.hidden=v!=='top';if(v==='top'){cam.position.set(0,52,.01)}else if(v==='low'){cam.position.set(1,2.4,7.5)}else cam.position.set(-20,24,30);ctl.target.set(v==='low'?5:0,v==='low'?1:0,0);ctl.update()}
 views('3d');
 let goPos=null,goTgt=null;ctl.addEventListener('start',()=>{goPos=null});
-frame=()=>{const b=new T.Box3().setFromObject(world).union(new T.Box3().setFromObject(deco));if(b.isEmpty()){goTgt=V(0,0,0);goPos=V(-14,17,21);return}
+frame=(now)=>{const b=new T.Box3().setFromObject(world).union(new T.Box3().setFromObject(deco));/* sin piezas: cámara baja mirando la hacienda contra el horizonte */
+if(b.isEmpty()){goTgt=V(herdAt.x,1.8,herdAt.z);goPos=goTgt.clone().add(V(-8,.6,12))}else{
 const c=b.getCenter(V(0,0,0)),sz=b.getSize(V(0,0,0)),r=Math.max(sz.x,sz.z,6);c.y=0;
-goTgt=c;goPos=c.clone().add(V(-.5,.62,.75).normalize().multiplyScalar(r*1.3+6))};
+goTgt=c;goPos=c.clone().add(V(-.5,.62,.75).normalize().multiplyScalar(r*1.3+6))}
+/* al abrir la página la cámara arranca en su lugar, sin viaje */
+if(now){cam.position.copy(goPos);ctl.target.copy(goTgt);ctl.update();goPos=null}};
 draw=()=>{for(const o of objs.values()){world.remove(o);o.traverse(m=>m.geometry&&m.geometry.dispose())}objs.clear();
 for(const p of P){const o=build(p.k);o.position.set(p.x,0,p.z);o.rotation.y=-p.r*Math.PI/180;o.userData.pid=p.id;world.add(o);objs.set(p.id,o)}
 deco.children.slice().forEach(o=>{deco.remove(o);o.traverse(m=>m.geometry&&m.geometry.dispose())});
@@ -144,7 +157,7 @@ tc.position.copy(ctr).add(V(-.55,.45,.85).normalize().multiplyScalar(sz*1.25));t
 THUMB[c.k]=tr.domElement.toDataURL();const img=document.querySelector(`.item[data-k="${c.k}"] i`);if(img){const im=new Image();im.src=THUMB[c.k];im.alt='';img.replaceWith(im)}
 ts.remove(o);o.traverse(m=>m.geometry&&m.geometry.dispose())}
 tr.dispose()}catch(e){}
-draw();onThumbs();frame()}
+draw();onThumbs();frame(true)}
 
 /* ---------- catálogo y botones ---------- */
 const GR=['Todas',...new Set(CAT.map(c=>c.g))];let fil='Todas';
@@ -200,23 +213,30 @@ $('qName').textContent=d.nombre;$('qStep').hidden=true;$('qDone').hidden=false;f
 function rebuild(){const L=layout(cfg);P=[];nid=1;L.pieces.forEach(p=>add(p.k,p.x,p.z,p.r));herdAt=L.herd;DECOR=L.decor;sel=null;hist=[];draw();frame()}
 const complete=s=>shown(s,cfg).every(g=>cfg[g.key]!==undefined);
 const ICON='<i class="none"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></i>';
-function setMode(){$('wiz').hidden=manual;$('catBox').hidden=!manual;$('steps').hidden=manual;
-document.body.classList.toggle('locked',LOCK());if(LOCK()){sel=null;ui()}}
-function renderSteps(){$('steps').innerHTML='<ol>'+STEPS.map((s,i)=>`<li><button data-go="${i}" class="${i===step?'on':''} ${i<step||(i<=maxStep&&complete(s)&&i!==step)?'ok':''}" ${i>maxStep?'disabled':''} ${i===step?'aria-current="step"':''}><span>${i+1}</span>${s.short}</button></li>`).join('')+'</ol>'}
-function renderWiz(){const s=STEPS[step],R=rec(cfg),el=$('wiz');renderSteps();
-const head=`<div class="whead"><small>Paso ${step+1} de ${STEPS.length}</small><h2>${s.t}</h2><p>${s.d}</p><div class="prog"><i style="width:${(step+1)/STEPS.length*100}%"></i></div></div>`;
+function setMode(){$('wiz').hidden=manual;$('catBox').hidden=!manual;$('steps').hidden=true;
+document.querySelector('.sum').hidden=!manual;
+document.body.classList.toggle('locked',LOCK());document.body.classList.toggle('manual',manual);if(LOCK()){sel=null;ui()}}
+let listOpen=false;
+/* barra de progreso: un tramo por paso; los ya recorridos se pueden tocar para volver */
+function progHtml(){return `<ol class="psteps" aria-label="Pasos">${STEPS.map((t,i)=>`<li><button data-go="${i}" class="${i===step?'on':i<=maxStep?'ok':''}" ${i>maxStep?'disabled':''} ${i===step?'aria-current="step"':''} aria-label="Paso ${i+1}: ${t.short}" title="${t.short}"></button></li>`).join('')}</ol>`}
+/* pie del panel: cuántas piezas lleva la instalación y la lista desplegable */
+function footHtml(){totals();const n=P.length;if(!n)return '';
+return `<div class="wsum"><button class="wsumb" data-act="list" aria-expanded="${listOpen}"><b>${n} pieza${n===1?'':'s'}</b><span>${listOpen?'Ocultar lista':'Ver lista'}</span></button>${listOpen?`<div class="wlist">${$('bom').innerHTML}</div>`:''}</div>`}
+function renderWiz(){const s=STEPS[step],R=rec(cfg),el=$('wiz');
+$('fig').classList.toggle('intro',step===0&&!P.length&&!manual);
+const head=`<div class="whead"><div class="wtop"><small>Paso ${step+1} de ${STEPS.length}</small><button class="link wreset" data-act="reset">Empezar de nuevo</button></div>${progHtml()}<h2>${s.t}</h2><p>${s.d}</p></div>`;
 if(s.id==='fin'){el.innerHTML=head+`<div class="wbody"><ul class="review">${STEPS.slice(1,-1).map((t,i)=>`<li><span>${t.t}</span><b>${esc(chosen(t,cfg)||'Sin elegir')}</b><button class="link" data-go="${i+1}">Cambiar</button></li>`).join('')}</ul></div>
-<div class="wnav col"><button class="btn cta" data-act="quote"><span>Pedir cotización</span></button>
-<button class="btn ghost" data-act="manual"><svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Ajuste fino: mover piezas a mano</span></button>
-<button class="link" data-act="back">← Volver al paso anterior</button></div>`;return}
+<div class="wfoot">${footHtml()}<div class="wnav col"><button class="btn cta" data-act="quote"><span>Pedir cotización</span></button>
+<button class="btn ghost" data-act="manual"><span>Ajuste fino: mover piezas a mano</span></button></div></div>`;return}
 el.innerHTML=head+`<div class="wbody">${shown(s,cfg).map(g=>`<fieldset class="grp2"><legend${g.label?'':' class="sr"'}>${g.label||s.t}</legend><div class="opts ${g.img?'pics':'chips2'}">${g.opts.map(o=>{const on=cfg[g.key]===o.v,rc=R[g.key]===o.v;
-return `<button class="opt${on?' on':''}" data-key="${g.key}" data-v="${o.v}" aria-pressed="${on}">${g.img?(o.img&&THUMB[o.img]?`<img src="${THUMB[o.img]}" alt="">`:ICON):''}<span class="ot"><b>${esc(o.name)}</b>${rc?'<em>Recomendado</em>':''}${o.d?`<small>${esc(o.d)}</small>`:''}</span></button>`}).join('')}</div></fieldset>`).join('')}</div>
-${complete(s)?'':`<p class="whint" id="whint">Para seguir, elegí ${miss(s)}.</p>`}
-<div class="wnav">${step?'<button class="btn ghost" data-act="back">Atrás</button>':''}<button class="btn cta" data-act="next" ${complete(s)?'':'disabled aria-describedby="whint"'}>${step===STEPS.length-2?'Ver resumen':'Siguiente'}</button></div>`}
+return `<button class="opt${on?' on':''}" data-key="${g.key}" data-v="${o.v}" aria-pressed="${on}">${g.img?(o.img&&THUMB[o.img]?`<img src="${THUMB[o.img]}" alt="">`:ICON):''}<span class="ot"><b>${esc(o.name)}</b>${o.d?`<small>${esc(o.d)}</small>`:''}${rc?'<em>Recomendado</em>':''}</span></button>`}).join('')}</div></fieldset>`).join('')}</div>
+<div class="wfoot">${footHtml()}${complete(s)?'':`<p class="whint" id="whint">Para seguir, elegí ${miss(s)}.</p>`}
+<div class="wnav">${step?'<button class="btn ghost" data-act="back">Atrás</button>':''}<button class="btn cta" data-act="next" ${complete(s)?'':'disabled aria-describedby="whint"'}>${step===STEPS.length-2?'Ver resumen':'Siguiente'}</button></div></div>`}
 /* lo que falta elegir en el paso, para explicar por qué "Siguiente" está desactivado */
 function miss(s){const m=shown(s,cfg).filter(g=>cfg[g.key]===undefined).map(g=>g.need);return m.length>1?m.slice(0,-1).join(', ')+' y '+m[m.length-1]:m[0]}
 function go(i){if(manual){if(!confirm('Si volvés al armado paso a paso se pierden los cambios que hiciste a mano. ¿Seguir?'))return;manual=false;setMode();rebuild()}
-step=i;maxStep=Math.max(maxStep,i);renderWiz();save();$('wiz').scrollTop=0}
+step=i;maxStep=Math.max(maxStep,i);renderWiz();save();const b=$('wiz').querySelector('.wbody');if(b)b.scrollTop=0}
+function resetAll(){if(P.length&&!confirm('¿Borrar lo que armaste y empezar de nuevo?'))return;cfg={};step=0;maxStep=0;manual=false;listOpen=false;setMode();rebuild();renderWiz()}
 function initWizard(){
 try{const d=JSON.parse(localStorage.getItem('bf-armado')||'null');if(d&&d.cfg){cfg=d.cfg;step=d.step|0;maxStep=d.maxStep|0;manual=!!d.manual}
 if(manual&&d.P){P=d.P.filter(p=>BY[p.k]);nid=Math.max(0,...P.map(p=>p.id))+1}else manual=false}catch(e){}
@@ -229,11 +249,10 @@ rebuild();renderWiz();return}
 if(b.dataset.go)return go(+b.dataset.go);
 const a=b.dataset.act;if(a==='next')go(step+1);else if(a==='back')go(step-1);
 else if(a==='quote')$('bQuote').click();
+else if(a==='reset')resetAll();
+else if(a==='list'){listOpen=!listOpen;renderWiz()}
 else if(a==='manual'){manual=true;setMode();save()}});
-$('steps').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
-const bp=$('bPreset');bp.querySelector('span').textContent='Empezar de nuevo';
-bp.querySelector('svg').innerHTML='<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>';
-bp.onclick=()=>{if(P.length&&!confirm('¿Borrar lo que armaste y empezar de nuevo?'))return;cfg={};step=0;maxStep=0;manual=false;setMode();rebuild();renderWiz()};
+$('bPreset').onclick=resetAll;
 $('wizBack')?.remove();
 const back=document.createElement('button');back.className='btn ghost wback';back.id='wizBack';back.innerHTML='<span>← Volver al paso a paso</span>';
 back.onclick=()=>go(STEPS.length-1);$('catBox').prepend(back)}

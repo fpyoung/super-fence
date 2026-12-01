@@ -7,19 +7,24 @@ import { layout, TOUR as STAGES } from './wizard.js';
 const CFG={cab:'200',corral:'mediano',embudo:'si',manga:'3',tipo:'pasarela',puerta:'si',brete:'completo',aparte:'si',destino:'grande',embarque:'si',lugar:'pasillo'};
 
 
+/* pasto con un hueco donde va la tierra: si los dos pisos se superponen, la placa de video no sabe cuál
+   va adelante y parpadean (z-fighting). La forma se dibuja en XY y se acuesta, por eso el hueco usa -z. */
+const fieldWithHole=(T,R,cx,cz,hw,hd)=>{const s=new T.Shape();s.moveTo(-R,-R);s.lineTo(R,-R);s.lineTo(R,R);s.lineTo(-R,R);s.lineTo(-R,-R);
+ const h=new T.Path();h.moveTo(cx-hw,-cz-hd);h.lineTo(cx-hw,-cz+hd);h.lineTo(cx+hw,-cz+hd);h.lineTo(cx+hw,-cz-hd);h.lineTo(cx-hw,-cz-hd);s.holes.push(h);return new T.ShapeGeometry(s)};
 export function startTour({canvasBox,section,onStage,onProgress,reduced}){
+ T.ColorManagement.legacyMode=false;
  const {build,cowMesh}=models(T),V=(x,y,z)=>new T.Vector3(x,y,z);
  const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
- R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  canvasBox.innerHTML='';canvasBox.appendChild(R.domElement);
  const scene=new T.Scene();scene.fog=new T.Fog(0x6b6258,55,140);
- const cam=new T.PerspectiveCamera(32,1,.1,400);
+ const cam=new T.PerspectiveCamera(32,1,.5,400);
  /* luz de atardecer: sol bajo y cálido desde atrás a la izquierda, cielo frío */
- scene.add(new T.HemisphereLight(0x8ea3bd,0x3a3326,.42));
- const sun=new T.DirectionalLight(0xffb878,1.25);sun.position.set(-34,11,-20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ scene.add(new T.HemisphereLight(0xa9bcd2,0x4a4232,1.1));
+ const sun=new T.DirectionalLight(0xffc28c,2.4);sun.position.set(-34,11,-20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-35,right:35,top:25,bottom:-25,far:120});sun.shadow.bias=-.0005;scene.add(sun);
- const fill=new T.DirectionalLight(0x9fc3e6,.35);fill.position.set(20,10,25);scene.add(fill);
- const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({color:0x3f4a2a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ const fill=new T.DirectionalLight(0x9fc3e6,.7);fill.position.set(20,10,25);scene.add(fill);
+ const ground=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshStandardMaterial({color:0x3f4a2a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
  const L=layout(CFG),world=new T.Group();scene.add(world);
  const groups={corral:[],embudo:[],manga:[],brete:[],aparte:[],corrales:[],embarque:[]};
  const fy=L.pieces.find(p=>p.k==='fy'),dr=L.pieces.find(p=>p.k==='draft');
@@ -30,7 +35,8 @@ export function startTour({canvasBox,section,onStage,onProgress,reduced}){
  for(const p of [...L.pieces,...L.decor]){const o=build(p.k);o.position.set(p.x,0,p.z);o.rotation.y=-p.r*Math.PI/180;o.userData.k=p.k;world.add(o);groups[which(p)].push(o)}
  /* piso de tierra bajo la instalación */
  const all=new T.Box3().setFromObject(world),sz=all.getSize(V(0,0,0)),ctr=all.getCenter(V(0,0,0));
- const dirt=new T.Mesh(new T.PlaneGeometry(sz.x+10,sz.z+10),new T.MeshStandardMaterial({color:0x5e5038,roughness:1}));dirt.rotation.x=-Math.PI/2;dirt.position.set(ctr.x,.005,ctr.z);dirt.receiveShadow=true;scene.add(dirt);
+ const dirt=new T.Mesh(new T.PlaneGeometry(sz.x+10,sz.z+10),new T.MeshStandardMaterial({color:0x5e5038,roughness:1}));dirt.rotation.x=-Math.PI/2;dirt.position.set(ctr.x,0,ctr.z);
+ ground.geometry.dispose();ground.geometry=fieldWithHole(T,200,ctr.x,ctr.z,(sz.x+10)/2,(sz.z+10)/2);dirt.receiveShadow=true;scene.add(dirt);
  const herd=new T.Group();[[-1.6,-1.8,.3],[.9,-2.2,-.5],[-1.8,2,1.2],[1.4,1.2,.2],[-.2,-.1,-1.4],[2.2,3.2,.7],[-2.6,.2,2.1]].forEach(([x,z,r])=>{const c=cowMesh();c.position.set(L.herd.x+x,0,L.herd.z+z);c.rotation.y=r;herd.add(c)});scene.add(herd);
  scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});ground.castShadow=dirt.castShadow=false;
  /* cuadros clave de cámara: vista general, una por etapa y vista general de cierre */

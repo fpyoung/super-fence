@@ -278,3 +278,104 @@ button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visi
  /* 11: "Animales" con su texto y un área de toque más grande */
  .tog span{display:inline}.tog{min-height:40px}.tog input{width:20px;height:20px}
 }
+
+/* ---------- armador para clientes: 3D a pantalla completa + un panel (dic. 2026) ----------
+   Mismo lenguaje que la landing: escena de atardecer (foto cielo-armador.jpg detrás del 3D),
+   un solo panel blanco a la derecha con el paso, las opciones, el resumen y los botones. */
+body:not(.admin):not(.is-landing){background:#141618}
+body:not(.admin) .top{border-bottom:1px solid rgba(208,169,104,.5)}
+body:not(.admin) #bPreset,body:not(.admin) .bot{display:none}
+body:not(.admin) .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0;height:calc(100vh - 75px);height:calc(100svh - 75px);align-items:stretch}
+body:not(.admin) .stage{grid-column:1;grid-row:1/-1;gap:0;min-height:0}
+body:not(.admin) #wiz,body:not(.admin) #catBox,body:not(.admin) .sum{grid-column:2}
+body:not(.admin) #wiz,body:not(.admin) #catBox{grid-row:1}
+body:not(.admin) .sum{grid-row:2;max-height:45vh}
+body:not(.admin) .card{border-radius:0;border:0;box-shadow:none}
+body:not(.admin) #wiz,body:not(.admin) #catBox,body:not(.admin) .sum{position:static;max-height:none;border-left:1px solid #e2e6ea}
+body:not(.admin) .sum{max-height:45vh;border-top:1px solid #e2e6ea}
+body:not(.admin) .fig{flex:1;height:auto;min-height:0;border:0;border-radius:0;box-shadow:none;
+ background:#1d1a15 url(/cielo-armador.jpg) center calc((100vh - 75px) * -.55)/auto 135% no-repeat}
+/* el horizonte de la foto (73 % de su alto) queda a la altura del horizonte del 3D con la cámara baja */
+body:not(.admin) .detail{border-top:1px solid #2a2d31;border-radius:0}
+/* controles sobre el 3D: oscuros y translúcidos, como la escena */
+body:not(.admin) .bar,body:not(.admin) .seg,body:not(.admin) .selbar{background:rgba(20,22,24,.72);box-shadow:none;border:1px solid rgba(255,255,255,.1);border-radius:8px}
+body:not(.admin) .tog,body:not(.admin) .ico,body:not(.admin) .seg button{color:#e9edf0}
+body:not(.admin) .ico:hover,body:not(.admin) .seg button:hover{background:rgba(255,255,255,.12);color:#fff}
+body:not(.admin) .seg button.on{background:#1d6fa5;color:#fff}
+body:not(.admin) .sn small{color:#aeb6bd}body:not(.admin) .sn b{color:#fff}
+body:not(.admin) .sep{background:rgba(255,255,255,.16)}
+body:not(.admin) .help{color:rgba(255,255,255,.75)}
+body:not(.admin) .scale{position:absolute;left:14px;bottom:12px;margin:0;font-size:12px;color:#fff;background:rgba(20,22,24,.72);padding:4px 10px;border-radius:4px}
+body:not(.admin) .scale[hidden]{display:none}
+/* paso 1 sin piezas: un texto sobre la escena */
+.fintro{display:none}
+body:not(.admin) .fig.intro .fintro{display:flex;position:absolute;inset:auto 0 0 0;padding:48px 32px 40px;background:linear-gradient(0deg,rgba(14,17,22,.7),rgba(14,17,22,0));pointer-events:none}
+.fintro p{margin:0;color:#fff;font:500 clamp(22px,2.4vw,34px)/1.15 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.01em;max-width:22ch}
+body:not(.admin) .fig.intro .help{display:none}
+
+/* panel */
+body:not(.admin) .wiz{display:flex;flex-direction:column;overflow:hidden;background:#fff}
+body:not(.admin) .whead{padding:20px 24px 16px;border-bottom:1px solid #e2e6ea}
+.wtop{display:flex;justify-content:space-between;align-items:center}
+body:not(.admin) .whead small{color:#5c5e62;letter-spacing:0;text-transform:none;font:500 13px Archivo,sans-serif}
+.wreset{padding:4px 0;font:500 13px Archivo,sans-serif;color:#5c5e62}.wreset:hover{color:#171a20}
+.psteps{list-style:none;margin:10px 0 18px;padding:0;display:flex;gap:4px}
+.psteps li{flex:1}
+.psteps button{display:block;width:100%;height:16px;padding:6px 0;border:0;background:none;cursor:pointer}
+.psteps button::before{content:"";display:block;height:4px;border-radius:2px;background:#e2e6ea}
+.psteps button.ok::before{background:#8fb8d6}
+.psteps button.on::before{background:#1d6fa5}
+.psteps button:disabled{cursor:default}
+body:not(.admin) .whead h2{font-size:26px;font-weight:500;font-stretch:125%;color:#171a20;letter-spacing:-.01em}
+body:not(.admin) .whead p{margin:6px 0 0;font-size:14px;color:#5c5e62}
+body:not(.admin) .wbody{flex:1;overflow:auto;padding:20px 24px}
+body:not(.admin) .grp2 legend{font:500 14px Archivo,sans-serif;color:#171a20;margin-bottom:10px}
+body:not(.admin) .opts{gap:8px}
+body:not(.admin) .opt{border:1px solid #d3d9de;border-radius:6px;padding:12px 14px;background:#fff;box-shadow:none;min-height:52px}
+body:not(.admin) .opts.pics .opt{padding:10px}
+body:not(.admin) .opt:hover{border-color:#9aa4ad;background:#fff}
+body:not(.admin) .opt.on{border:2px solid #1d6fa5;padding:11px 13px;background:#fff;box-shadow:none}
+body:not(.admin) .opts.pics .opt.on{padding:9px}
+body:not(.admin) .opt img,body:not(.admin) .opt .none{width:88px;height:62px;border-radius:4px;background:radial-gradient(120% 90% at 50% 35%,#fbfcfd 0%,#eef1f3 60%,#e2e7ea 100%)}
+body:not(.admin) .ot b{font:500 15px/1.25 Archivo,sans-serif;color:#171a20}
+body:not(.admin) .ot small{font-size:13px;color:#5c5e62}
+body:not(.admin) .ot em{display:block;margin:4px 0 0;padding:0;background:none;border-radius:0;color:#8a5f1c;font:500 12px Archivo,sans-serif}
+body:not(.admin) .chips2 .ot em{margin:2px auto 0}
+body:not(.admin) .wfoot{border-top:1px solid #e2e6ea;background:#fff}
+.wsum{padding:12px 24px 0}
+.wsumb{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:4px 0;font:400 14px Archivo,sans-serif;color:#5c5e62}
+.wsumb b{font:500 16px Archivo,sans-serif;color:#171a20}
+.wsumb span{text-decoration:underline;text-underline-offset:3px}
+.wlist{max-height:28vh;overflow:auto;margin-top:6px;border-top:1px solid #e2e6ea}
+.wlist .row{padding:8px 0}
+body:not(.admin) .whint{border:0;padding:10px 24px 0;font-size:13px;color:#5c5e62}
+body:not(.admin) .wnav{border:0;padding:14px 24px 20px;gap:8px}
+body:not(.admin) .wnav .btn{height:40px;min-height:40px;font-size:14px}
+body:not(.admin) .btn.ghost{background:#f1f3f5;color:#393c41}body:not(.admin) .btn.ghost:hover{background:#e6e9ec}
+body:not(.admin) .review{margin:0}
+body:not(.admin) .review b{font-weight:500}
+/* ajuste fino: catálogo y presupuesto en el mismo lugar del panel */
+body:not(.admin) .cat{position:static;max-height:none;display:flex;flex-direction:column;min-height:0}
+body:not(.admin) .wback{margin:16px 24px 0;border-radius:4px}
+body:not(.admin) .total{background:#141618}
+
+@media(max-width:1100px){body:not(.admin) .app{grid-template-columns:minmax(0,1fr) 360px}}
+@media(max-width:760px){
+ body:not(.admin) .app{display:flex;flex-direction:column;height:auto}
+ body:not(.admin) .stage{order:-1}
+ body:not(.admin) .stage{position:sticky;top:58px;z-index:8;padding:0;background:#141618}
+ body:not(.admin) .fig{height:36vh;min-height:220px;flex:none;background-size:cover;background-position:center 70%}
+ body:not(.admin) #wiz,body:not(.admin) #catBox,body:not(.admin) .sum{border-left:0;max-height:none}
+ body:not(.admin) .wiz{overflow:visible;border-radius:0}
+ body:not(.admin) .wbody{overflow:visible}
+ body:not(.admin) .wfoot{position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 16px rgba(20,22,24,.08)}
+ body:not(.admin) .whint{position:static}
+ body:not(.admin) .wiz .wnav{position:static;box-shadow:none;border-radius:0}
+ .fintro p{font-size:20px}body:not(.admin) .fig.intro .fintro{padding:32px 20px 56px}
+ body:not(.admin) .scale{bottom:56px}
+}
+/* áreas de toque de al menos 24 px (WCAG 2.5.8) */
+.psteps button{height:24px;padding:10px 0}
+.psteps{margin:6px 0 14px}
+.wreset{padding:6px 0;min-height:28px}
+body:not(.admin) .tog{min-height:32px}body:not(.admin) .tog input{width:18px;height:18px}

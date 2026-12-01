@@ -52,13 +52,13 @@ renderProds();
 function paint(){document.querySelectorAll('.landing [data-k]').forEach(el=>{const u=IMG[el.dataset.k];if(!u)return;
  if(el.tagName==='I'){const im=new Image();im.src=u;im.alt='';im.dataset.k=el.dataset.k;el.replaceWith(im)}})}
 async function makeImages(){try{
- const [T,{models}]=await Promise.all([import('three'),import('./models.js')]);const {build}=models(T);
+ const [T,{models}]=await Promise.all([import('three'),import('./models.js')]);T.ColorManagement.legacyMode=false;const {build}=models(T);
  /* luz de estudio: luz principal con sombra en el piso, relleno suave y contraluz */
  const W=1080,H=810,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);
- r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.82;
- const sc=new T.Scene();sc.add(new T.HemisphereLight(0xe8eef4,0x5a5a5a,.55));
- const l=new T.DirectionalLight(0xffffff,1.05);l.position.set(-4,9,6);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-8,right:8,top:8,bottom:-8,far:40});l.shadow.radius=6;sc.add(l);
- const rim=new T.DirectionalLight(0xdfeaf5,.6);rim.position.set(5,4,-6);sc.add(rim);
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;
+ const sc=new T.Scene();sc.add(new T.HemisphereLight(0xe8eef4,0x5a5a5a,1.2));
+ const l=new T.DirectionalLight(0xffffff,2.2);l.position.set(-4,9,6);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-8,right:8,top:8,bottom:-8,far:40});l.shadow.radius=6;sc.add(l);
+ const rim=new T.DirectionalLight(0xdfeaf5,1.1);rim.position.set(5,4,-6);sc.add(rim);
  const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
  const cam=new T.PerspectiveCamera(28,W/H,.1,100);
  for(const c of CAT){const o=build(c.k);o.traverse(m=>{if(m.isMesh)m.castShadow=true});sc.add(o);const b=new T.Box3().setFromObject(o),ctr=b.getCenter(new T.Vector3()),sz=b.getSize(new T.Vector3()).length();
