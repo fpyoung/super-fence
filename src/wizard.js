@@ -50,7 +50,7 @@ export const STEPS=[
  {key:'lugar',need:'dónde va el embarcadero',label:'¿Dónde va?',show:c=>c.embarque==='si'&&c.destino&&c.destino!=='no',opts:[
   {v:'pasillo',name:'Al final del pasillo',d:'Entre los dos corrales de salida: la hacienda sube derecho al camión.'},
   {v:'corral',name:'En un corral de salida',d:'En la punta de un corral: cargás el grupo que apartaste.'}]}]},
-{id:'fin',short:'Resumen',t:'Revisá tu instalación',d:'Si está todo bien, pedí la cotización. Podés cambiar cualquier paso.'}];
+{id:'fin',short:'Resumen',t:'Revisá tu instalación',d:'Si está todo bien, dejanos tu país y tu WhatsApp: en 48 hs hábiles te llamamos con el precio. Podés cambiar cualquier paso.'}];
 
 /* recomendaciones según las respuestas del primer paso (solo marcan una opción, no obligan) */
 export function rec(c){const big=c.cab==='500'||c.cab==='mas',mid=c.cab==='200',r={};
