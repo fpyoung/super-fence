@@ -12,11 +12,11 @@ function canvasTex(T,size,paint,rep){const c=document.createElement('canvas');c.
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}
 
 /* pasto: base verde con manchas y miles de hojitas de distintos verdes y amarillos */
-function grassTex(T,rep){return canvasTex(T,512,(g,s)=>{g.fillStyle='#5f8a34';g.fillRect(0,0,s,s);
+function grassTex(T,rep){return canvasTex(T,512,(g,s)=>{g.fillStyle='#3b5a22';g.fillRect(0,0,s,s);
  for(let i=0;i<70;i++){const x=rnd()*s,y=rnd()*s,r=20+rnd()*70,gr=g.createRadialGradient(x,y,0,x,y,r);
-  const c=['rgba(124,160,62,.22)','rgba(74,110,38,.18)','rgba(150,160,70,.16)'][i%3];gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');
+  const c=['rgba(86,118,44,.22)','rgba(40,64,22,.22)','rgba(104,112,52,.14)'][i%3];gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');
   for(const dx of[-s,0,s])for(const dy of[-s,0,s]){g.save();g.translate(dx,dy);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore()}}
- const cols=['#7aa83f','#4f7a2a','#8fb44a','#3f6a24','#a3b85a','#6a9636'];
+ const cols=['#557a2e','#35561f','#62843a','#2c481a','#71834a','#476b28'];
  for(let i=0;i<9000;i++){const x=rnd()*s,y=rnd()*s,l=2+rnd()*5,a=rnd()*Math.PI;g.strokeStyle=cols[i%cols.length];g.globalAlpha=.55;g.lineWidth=1;
   g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.globalAlpha=1},rep)}
 
@@ -39,9 +39,9 @@ function galvTex(T){return canvasTex(T,256,(g,s)=>{g.fillStyle='#f1f3f4';g.fillR
 
 export function fieldScene(T,scene,R3,{extent=60}={}){
  R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;
- scene.fog=new T.Fog(SKY.fog,90,230);
+ scene.fog=new T.Fog(SKY.fog,120,300);
  const pm=new T.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose();
- scene.add(new T.HemisphereLight(0xcfe6ff,0x6d8a3c,.75));
+ scene.add(new T.HemisphereLight(0xcfe6ff,0x4a6230,.7));
  const sun=new T.DirectionalLight(0xfff0d8,2.3);sun.position.set(-26,40,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-36,right:36,top:30,bottom:-30,far:120});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);
  /* pasto hasta el horizonte */
