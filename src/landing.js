@@ -100,8 +100,8 @@ reels.forEach(r=>{vio.observe(r);const v=r.querySelector('video'),b=r.querySelec
 
 /* aparición suave al bajar */
 if(!reduced){const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
- document.querySelectorAll('.facts .wrap>div,.campo h2,.reels,.team figure,.ntext,.final .wrap').forEach(el=>{el.classList.add('rv');
-  const sib=el.matches('.facts .wrap>div,.team figure');if(sib)el.style.transitionDelay=[...el.parentNode.children].indexOf(el)*.08+'s';rv.observe(el)})}
+ document.querySelectorAll('.facts .wrap>div,.campo h2,.reels,.nhead,.pillars>div,.nstats,.lead2,.final .wrap').forEach(el=>{el.classList.add('rv');
+  const sib=el.matches('.facts .wrap>div,.pillars>div');if(sib)el.style.transitionDelay=[...el.parentNode.children].indexOf(el)*.08+'s';rv.observe(el)})}
 
 /* al ir al armador: el cielo sube desde abajo y empalma con la pantalla de carga del armador */
 function goArmar(a){a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
